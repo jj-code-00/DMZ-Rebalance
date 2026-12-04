@@ -15,6 +15,7 @@ config/                         Overrides to copy into minecraft/config/
   majinabsorption/settings.json         Absorption tuning
 mods/
   dmzkisensefix/                DMZ Ki Sense Fix source (Forge 1.20.1, client-only)
+  dmzgroundflight/              DMZ Ground Flight source (Forge 1.20.1, client-only)
 ```
 
 `config/` mirrors the instance's `minecraft/config/` tree, so it can be applied by
@@ -42,6 +43,23 @@ cd mods/dmzkisensefix
 ```
 
 The jar is written to `build/libs/dmzkisensefix-1.0.0.jar`. Copy it to
+`minecraft/mods/` and restart. Remove it to roll back.
+
+## Ground Flight
+
+`mods/dmzgroundflight/` is a client-only Forge 1.20.1 mixin addon. It removes the
+250 ms ground takeoff delay (and the forced jump) and stops the flight handler from
+cancelling Search flight as soon as you touch the ground, so you can activate and hover
+at ground level. Landing no longer auto-cancels flight; press Fly again to stop.
+
+Build (JDK 17, Forge 47.4.28):
+
+```bash
+cd mods/dmzgroundflight
+./gradlew build --no-daemon
+```
+
+The jar is written to `build/libs/dmzgroundflight-1.0.0.jar`. Copy it to
 `minecraft/mods/` and restart. Remove it to roll back.
 
 ## Current changes

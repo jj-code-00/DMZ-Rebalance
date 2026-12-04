@@ -87,6 +87,33 @@ The instance currently has `dmzkisensefix-1.0.0.jar` installed.
 
 ---
 
+## 5. DMZ Ground Flight
+
+Source: `mods/dmzgroundflight/` (client-only Forge 1.20.1 mixin addon, v1.0.0)
+File: `src/main/java/com/example/dmzgroundflight/mixin/FlySkillEventGroundMixin.java`
+
+Mixins into `com.dragonminez.client.events.FlySkillEvent` and redirects every
+`LocalPlayer.onGround()` (`m_20096_`) call inside the flight handler to `false`.
+
+Behavior change (DragonMineZ 2.2.1 defaults → this addon):
+
+- Ground Fly press: **250 ms wait + forced jump, activate while falling** → **instant
+  activation, no jump** (`lambda$onKeyPress$2`, `performStandardToggle`).
+- Search flight on ground: **cancelled on the next tick** → **stays active, hovers and
+  moves at ground level** (`handleFlightMovement`).
+- Landing while flying: **auto-cancels flight** → **no longer cancels**; press Fly again
+  to stop. This is deliberate: the ground hover has to remain active to be usable.
+- Combat flight, ki drain, activation cost, and all form/movement stats are untouched.
+
+Version-pinned: the mixin targets DMZ's compiler-generated `lambda$onKeyPress$2` and
+uses the SRG name `m_20096_` (no mixin refmap in this project). `mods.toml` requires
+`dragonminez [2.2.1,2.3.0)` so a DMZ update fails visibly instead of silently skipping.
+
+Built jar: `build/libs/dmzgroundflight-1.0.0.jar`.
+The instance currently has `dmzgroundflight-1.0.0.jar` installed.
+
+---
+
 ## Validation
 
 ```bash
