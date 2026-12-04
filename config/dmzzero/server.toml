@@ -26,7 +26,7 @@
 		enabled = true
 		#What a ki technique's ki cost is multiplied by at full mastery. 0.5 is half.
 		#Range: 0.0 ~ 1.0
-		costMultiplier = 0.5
+		costMultiplier = 0.85
 		#Extra ki blast damage at full mastery, as a share. 0.15 is 15% more.
 		#Range: 0.0 ~ 2.0
 		damageBonus = 0.15

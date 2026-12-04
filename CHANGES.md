@@ -1872,6 +1872,43 @@ still works, (5) no crash from the addon.
 
 ---
 
+## 43. Ki Mastery — cost discount 0.5 → 0.85
+
+File: `config/dmzzero/server.toml` → `[growth.kiMastery]`
+
+- `costMultiplier`: **0.5 → 0.85**
+- `damageBonus`: **0.15** (unchanged)
+
+Problem: at full mastery Zero's Ki Mastery halved ki attack cost, while the
+form's PWR multiplier (Blue 26.29×) multiplied ki damage and
+`getCalculatedCost()` used the **unformed** `getKiDamageNoForms()`. The same
+Spirit Bomb went from 1.0× cost in base form to 0.5× in a mastered form for
+~26× the damage — about a **52×** damage-per-ki swing (60× with the +15 %
+Ki Mastery damage bonus). The mastered form was both stronger and cheaper.
+
+0.85 keeps a small mastery discount (15 %) without the form being cheaper than
+base. It does **not** make the form's damage scale ki cost; that would need a
+minimum-cost floor or damped form-cost scaling (not in this pass).
+
+At Blue full mastery:
+
+| | Cost factor | Damage factor (incl. +15 %) | Efficiency vs base |
+|---|---:|---:|---:|
+| Base form | 1.00× | 1.00× | 1.0× |
+| Mastered form, old 0.5 | 0.50× | 30.23× | **60.5×** |
+| Mastered form, new 0.85 | 0.85× | 30.23× | **35.6×** |
+
+Base-form cost is unchanged. The form still gets its `×F` damage and the +15 %
+mastery damage bonus.
+
+Retest: same level/form/target, cast Spirit Bomb / Spirit Bomb Super and
+kamehameha in base and fully mastered Blue; record ki cost, damage, casts per
+full pool and 60 s DPS.
+
+Synced: `DMZ-Rebalance/config/dmzzero/server.toml` and this file.
+
+---
+
 ## Validation
 
 ```bash
