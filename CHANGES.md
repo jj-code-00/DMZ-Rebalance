@@ -1909,6 +1909,39 @@ Synced: `DMZ-Rebalance/config/dmzzero/server.toml` and this file.
 
 ---
 
+## 44. Melee stamina cost — 0.05 → 0.03
+
+File: `config/dragonminez/combat.json`
+
+- `staminaConsumptionRatio`: **0.05 → 0.03**
+
+Problem: at 35k STR the per-hit cost was ~3,282 (4.7 % of a 70k stamina pool),
+about 12.5 s of continuous attacks with base regen; a 3.5× form
+(`supersaiyangrade3`, `pureforms.kid`, `bioevolution.ultraperfect`) dropped that
+to ~4 s. The base ratio was the single largest lever.
+
+This is the smallest change: only the base ratio moves. Form
+`staminaDrainMultiplier` outliers (3.5 / 2.6 / 2.5) are untouched.
+
+Expected at 35k STR / 35k RES / 35k VIT:
+
+| | Per hit | % of 70k pool | Continuous attacks |
+|---|---:|---:|---:|
+| Old 0.05, base form | 3,282 | 4.7 % | ~12.5 s |
+| New 0.03, base form | 1,969 | 2.8 % | ~23 s |
+| Old 0.05, 3.5× form | 11,487 | 16.4 % | ~4 s |
+| New 0.03, 3.5× form | 6,892 | 9.8 % | ~7 s |
+
+Blocking, dodging, parry penalty and form drains are unchanged.
+
+Retest: base form and one 3.5× form against the same target; count hits until
+stamina is empty, then time to refill. If a specific form still feels heavy,
+cap that form's `staminaDrainMultiplier` separately.
+
+Synced: `DMZ-Rebalance/config/dragonminez/combat.json` and this file.
+
+---
+
 ## Validation
 
 ```bash

@@ -1,6 +1,6 @@
 {
   "configVersion": "2.2.1",
-  "staminaConsumptionRatio": 0.05,
+  "staminaConsumptionRatio": 0.03,
   "blockStaminaCost": 0.125,
   "knockdownDurationSeconds": 30,
   "baselineFormDrain": 20,
