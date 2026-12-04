@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.example.dmzki.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "KiCooldownMixin",
+    "CooldownUpgradeMixin",
+    "UpgradeCountMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

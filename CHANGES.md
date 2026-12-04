@@ -146,6 +146,42 @@ The instance currently has `dmzflightmodeswap-1.0.0.jar` installed.
 
 ---
 
+## 8. Ki cooldowns — dmzki addon
+
+Source: `mods/dmzki/` (common Forge 1.20.1 addon, v1.0.0)
+
+Changed at runtime (no player NBT edits):
+
+- `KiAttackData.getActualCooldown()` — returns `cooldownTicks` from
+  `config/dmzki-common.toml` instead of the stored/hard-coded cooldown.
+  Default **2 ticks** (0.1 s); 0 is clamped by DragonMineZ to 1 tick.
+  The charge multiplier still scales it (2-4 ticks at full charge).
+- `KiAttackData.canUpgradeStat("cooldown")` — returns `false` when
+  `disableCooldownUpgrades = true`, hiding the upgrade button in
+  `SkillsMenuScreen` and rejecting `UpgradeTechniqueC2S`.
+- `KiAttackData.getTotalUpgradeCount()` — excludes existing `cooldownLevel`
+  when `excludeCooldownLevelFromUpgradeCount = true`, so old cooldown levels
+  do not inflate the XP cost of damage/size/speed upgrades.
+
+Reason: predefined ki cooldowns are 8-45 s and custom techniques derive
+12-235 s; the user wants ki drain (cost) to be the only real limiter. Existing
+cooldown levels become inert; they are not removed.
+
+Built jar: `build/libs/dmzki-1.0.0.jar`. Installed as
+`minecraft/mods/dmzki-1.0.0.jar`.
+
+Config defaults:
+
+| Key | Default |
+|---|---|
+| `ki.cooldownTicks` | 2 |
+| `ki.disableCooldownUpgrades` | true |
+| `ki.excludeCooldownLevelFromUpgradeCount` | true |
+
+Full restart required (not `/reload`).
+
+---
+
 ## Validation
 
 ```bash
