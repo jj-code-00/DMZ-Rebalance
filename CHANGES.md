@@ -9,7 +9,8 @@ flattened `*_scaling_max` curves** and `custom_BP` weight `0.07142857`; this doc
 reflects the live state, not the zip.
 
 Sections 8-9 add the `dmzki` cooldown/custom-damage addon and the ki attack
-damage/cast-time table.
+damage/cast-time table. Section 10 adds a client-only lock-on filter addon (no
+config values changed).
 
 ---
 
@@ -245,6 +246,36 @@ Custom techniques additionally receive `ki.customDamageMultiplier` (1.5), so
 e.g. a custom wave is 1.0 x 1.6 x 1.5 = 2.4 effective per-technique damage and
 a custom giant is 2.0 x 2.2 x 1.5 = 6.6, close to the predefined signatures
 without changing their cost.
+
+---
+
+## 10. DMZ Lock-On Party Filter
+
+Source: `mods/dmzlockonparty/` (client-only Forge 1.20.1 mixin addon, v1.0.0)
+File: `src/main/java/com/example/dmzlockonparty/mixin/SparkingLockOnPartyMixin.java`
+
+DMZ Sparking owns lock-on: `LockOnAcquireMixin` cancels DragonMineZ's
+`LockOnEvent.toggleLock`, and `SparkingLockOn.rank(LocalPlayer)` builds the target
+ring used by both the lock key and the Alt+Z cycle. `rank()` only filters by
+`KiSenseScan.canTarget` and `canHitEntity`, so a party member in the cone can
+outscore the hostile you are fighting and steal the lock.
+
+The mixin injects at `SparkingLockOn.rank` RETURN and drops players in the local
+player's synced party (`PlayerQuestData.getPartyMemberIds()`) while party PvP is
+off (`isPartyPvpEnabled()`). With party PvP enabled teammates stay targetable, so
+same-party duels keep working. Ki sense, scouter, friendly-fire rules and server
+logic are untouched.
+
+Known trade-off: lock-on also feeds tap Instant Transmission, so a teammate is no
+longer a tap-IT destination; the hold-500 ms IT target menu still lists them.
+
+Version-pinned: `mods.toml` requires `dragonminez [2.2.1,2.3.0)` and
+`dmzsparking [1.5.1,1.6.0)`, and the injection uses `require = 1`, so a Sparking
+update fails visibly instead of silently skipping. No config keys are read or
+written.
+
+Built jar: `build/libs/dmzlockonparty-1.0.0.jar`.
+The instance currently has `dmzlockonparty-1.0.0.jar` installed.
 
 ---
 
