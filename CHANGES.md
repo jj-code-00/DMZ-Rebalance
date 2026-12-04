@@ -839,6 +839,114 @@ flattened to their base scaling, so the knees are inert.
 Retest: one equal-power fight (player damage taken and time-to-kill), a Blue-form fight,
 and one world boss. Watch for both sides becoming tankier at once.
 
+## 24. Difficulty presets — damage-weighted; quest party scaling eased
+
+Files:
+
+- `config/dragonminez/general-server.json` (`gameplay`)
+- `config/dmzrevamp/extraDifficulties.json`
+
+Difficulty presets:
+
+| Preset | HP mult | Damage mult | Damage / HP |
+|---|---:|---:|---:|
+| Easy | 0.75 (unchanged) | 0.50 (unchanged) | 0.67 |
+| Normal | 1.00 | 1.00 | 1.00 |
+| Hard | 2.00 -> **1.50** | 1.50 -> **2.50** | 1.67 |
+| Nightmare | 2.50 -> **2.00** | 1.75 -> **4.00** | 2.00 |
+| You Must Die | 10.00 -> **4.00** | 6.50 -> **8.00** | 2.00 |
+
+Reason: the presets were HP-heavy in practice (damage/HP ~= 0.65-0.75 on every
+tier), so a higher difficulty added clear time rather than threat. After the
+x3.5 player-HP pass, `hard` at x1.5 damage was also less lethal relative to the
+player's pool than before the pass. Damage now rises faster than HP: against
+the pack's ~10-hits-to-die normal reference, Hard is ~4 hits, Nightmare ~2.5,
+You Must Die ~1.25, while TTK is 1.5x / 2.0x / 4.0x normal instead of 10x.
+
+TP and quest-reward multipliers now follow the difficulty ladder:
+
+| Preset | TP | Quest reward |
+|---|---:|---:|
+| Easy | 1.25 (unchanged) | 1.00 (unchanged) |
+| Normal | 1.00 | 1.00 |
+| Hard | 1.25 -> **1.50** | 1.25 -> **1.50** |
+| Nightmare | 1.20 -> **1.75** | 1.35 -> **1.75** |
+| You Must Die | 1.30 -> **2.00** | 1.50 -> **2.00** |
+
+Nightmare previously had a *lower* TP multiplier than Hard (1.20 vs 1.25),
+which made the harder tier strictly worse to run. TP per kill already scales
+with enemy max HP, and TTK scales with the same HP multiplier, so TP/second is
+approximately the preset's TP multiplier at constant DPS. The ladder is
+therefore 1.0 / 1.5 / 1.75 / 2.0 from Normal to You Must Die. Easy keeps its
+1.25 TP / 1.0 quest reward as a casual-play bonus.
+
+Quest / saga party scaling (`general-server.json -> gameplay`):
+
+- `enemyHealthPerPartyPlayer`: **1.5 -> 1.75**
+- `enemyDamagePerPartyPlayer`: **0 -> 1.0**
+
+`Quest.enemyPartyMultiplier` is `1 + (n-1) x (value-1)`, so 1.75 gives
+**x1.75 HP at 2p and x3.25 at 4p**. The getter
+`GeneralServerConfig.getEnemyDamagePerPartyPlayer()` clamps to `>=1.0`, so the
+old `0` was effectively `1.0`; setting `1.0` explicitly keeps damage unscaled.
+Because party DPS scales ~xn, TTK becomes x0.875 at 2p and x0.812 at 4p, and
+each player takes ~12.5% / 18.8% less total damage than solo. Grouping is now
+slightly easier per player (the intent), but not as free as the old x1.5 HP
+(x25% / x37.5% easier).
+
+Scope: these two keys only affect quest/saga entities (`Quest.enemyPartyMultiplier`),
+not open-world mobs or world bosses. World-boss party scaling and the quest
+objective-count multiplier are section 25.
+
+Retest: one equal-power quest mob and one saga boss on Normal vs Hard, solo and
+2/4 players; record hits-to-die and time-to-kill. Then one Nightmare and one
+You Must Die run if those tiers are in use.
+
+## 25. Party scaling follow-up — world bosses and quest kill counts
+
+Supersedes the world-boss party values in section 22 and the objective-count
+part of section 24.
+
+Files:
+
+- `config/dmzrevamp/worldbosses/{turles,metal_cooler_core,janemba,tamagami_1,tamagami_2,tamagami_3,gomah}.json`
+- `config/dragonminez/general-server.json` (`gameplay`)
+
+Changed:
+
+| File | Key | Old | New |
+|---|---|---:|---:|
+| all 7 boss files | `HpIncreasePerPlayer` | 1.0 | **0.75** |
+| all 7 boss files | `DamageIncreasePerPlayer` | 0.4 | **0.0** |
+| general-server | `defaultQuestPartyMultiplier` | 1.45 | **1.25** |
+
+World bosses now follow the same per-player curve as quest/saga enemies in
+section 24:
+
+| Party | Boss HP | Boss damage | TTK | Per-player damage |
+|---|---:|---:|---:|---:|
+| 1 | x1.00 | x1.00 | 1.00x | baseline |
+| 2 | x1.75 | x1.00 | 0.875x | 12.5% less |
+| 4 | x3.25 | x1.00 | 0.812x | 18.8% less |
+
+`DefenseIncreasePerPlayer` stays 0.0 and `worldBoss.healthPerExtraMember` /
+`damagePerExtraMember` stay 0.0. The absolute boss stats from section 22 are
+unchanged; only the per-player multiplier moves.
+
+`defaultQuestPartyMultiplier` scales objective counts, not enemy stats: item
+objectives use `multiplier^(n-1)`, kill objectives use
+`multiplier^((n-1) x 0.75)`. At 4 players a kill objective drops from
+`1.45^2.25 = 2.31x` to `1.25^2.25 = 1.65x`; at 2 players from `1.32x` to
+`1.18x`. Grouping still asks for more kills, just not nearly as many.
+
+Note: section 22's absolute boss stats were derived from the old `HARD` values
+(2.0 / 1.5); those JSON overrides are unchanged, but future boss derivations
+should use the new `HARD` (1.5 / 2.5) from section 24.
+
+Retest: one world boss solo vs 2/4 players, and one kill-count quest with
+2/4 players. Confirm the boss is shorter per player without becoming a
+punching bag, and that the quest kill count is not inflated.
+
 ---
 
 ## Validation

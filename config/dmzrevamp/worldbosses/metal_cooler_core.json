@@ -1,8 +1,8 @@
 {
   "Enabled": true,
   "ScaleWithMorePlayers": true,
-  "HpIncreasePerPlayer": 1.0,
-  "DamageIncreasePerPlayer": 0.4,
+  "HpIncreasePerPlayer": 0.75,
+  "DamageIncreasePerPlayer": 0.0,
   "DefenseIncreasePerPlayer": 0.0,
   "MinionsStatShare": 0.02,
   "BossStats": {

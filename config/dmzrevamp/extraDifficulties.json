@@ -1,0 +1,14 @@
+{
+  "nightmare": {
+    "hpMultiplier": 2.0,
+    "damageMultiplier": 4.0,
+    "tpMultiplier": 1.75,
+    "questRewardMultiplier": 1.75
+  },
+  "youMustDie": {
+    "hpMultiplier": 4.0,
+    "damageMultiplier": 8.0,
+    "tpMultiplier": 2.0,
+    "questRewardMultiplier": 2.0
+  }
+}
