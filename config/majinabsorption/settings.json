@@ -23,7 +23,9 @@
     "dmzsparking:saga_jiren",
     "dmzsparking:saga_hit",
     "dragonminez:mini_buu",
-    "dragonminez:mini_janemba_stampede"
+    "dragonminez:mini_janemba_stampede",
+    "dragonminez:saga_*",
+    "dmzsparking:saga_*"
   ],
   "mobFullPowerLevel": 400.0,
   "playerFullPowerLevel": 600.0,

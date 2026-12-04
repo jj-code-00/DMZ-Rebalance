@@ -28,5 +28,5 @@
   "allowNamekianNpcs": true,
   "effectDecayPerUse": 0.03,
   "maxAssimilationUses": 0,
-  "maxBonusCurrentStatRatio": 0.5
+  "maxBonusCurrentStatRatio": 0.4
 }

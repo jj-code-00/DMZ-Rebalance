@@ -1177,7 +1177,7 @@ Changed (`namekianrevamp.json`):
 | `cooldownSeconds` | 0 | **90** |
 | `statBoostRatio` | 0.15 | **0.10** |
 | `healthRegenRatio` | 0.35 | **0.20** |
-| `maxBonusCurrentStatRatio` | 1.0 | **0.5** |
+| `maxBonusCurrentStatRatio` | 1.0 | **0.4** |
 | `effectDecayPerUse` | 0.02 | **0.03** |
 | `boostedStats` | STR, SKP, STM, DEF, VIT, PWR, ENE | **STR, SKP, STM, DEF, PWR** |
 
@@ -1189,7 +1189,7 @@ Changed (`race_balance.json` → `namekian`):
 | `namekRegenPerSecond` | 0.015 | **0.003** |
 | `namekRegenMaxPerSecond` | 0.05 | **0.008** |
 
-Result: +50 % cap to combat stats in ~6 uses / ~9 minutes (90 s each). No VIT/ENE
+Result: +40 % cap to combat stats in ~6 uses / ~9 minutes (90 s each). No VIT/ENE
 inflation, so the ×3.5 HP baseline is preserved. Heal 20 % per use. Out-of-combat
 regen is 0.48 %/s after 6 s calm, ramping to 0.8 %/s by ~17 s. `rebirthEnabled`
 stays false.
@@ -1199,7 +1199,7 @@ Notes:
 - `namekianrevamp.json` is self-rewriting on load; re-read it after a restart.
 - Bonus stats are in player NBT; reset racial progress before retesting, or the
   old +100 % stacks will mask the change.
-- `maxAssimilationUses 0` now auto-limits to ~33 uses at 3 % decay; the +50 % cap
+- `maxAssimilationUses 0` now auto-limits to ~33 uses at 3 % decay; the +40 % cap
   is reached well before that.
 
 Retest: reset racial progress, then record uses/time to cap, HP/ki before and
@@ -1294,8 +1294,9 @@ Changed (`server.toml` -> `[growth.potential]`):
 Result: permanent Zenkai cap +100 % -> +50 %; a 24-stack near-death grants
 7.2 % (was 12 %), lethal-survive 9.6 % (was 24 %); 33 uses to cap (was 50);
 release +15 % -> +10 %; Fury +50 % below 80 % HP (was +85 % below 90 %);
-P5 Zenkai x5 -> x3. Conditional peak ~x4.25 -> ~x2.48 base, slightly below
-Namekian's +100 % permanent and above it only while Fury is active.
+P5 Zenkai x5 -> x3. Conditional peak ~x4.25 -> ~x2.25 base (Zenkai ×1.5 ×
+Fury ×1.5; release is separate), roughly on par with Namekian's +40 % cap —
+Saiyan is broader because it includes VIT/ENE, but far slower to reach.
 
 Notes:
 
@@ -1448,14 +1449,14 @@ Changed (`race_balance.json` → `glind`):
 
 | Key | Old | New |
 |---|---:|---:|
-| `ascensionMaxBonus` | 0.8 | **0.5** |
-| `judgmentMaxMultiplier` | 1.8 | **1.5** |
-| `judgmentSimilarMultiplier` | 1.3 | **1.2** |
+| `ascensionMaxBonus` | 0.8 | **0.45** |
+| `judgmentMaxMultiplier` | 1.8 | **1.4** |
+| `judgmentSimilarMultiplier` | 1.3 | **1.15** |
 
-Result: permanent Ascension `×1.8 → ×1.5` (+80 % → **+50 %**). Judgment:
-`×1.8 → ×1.5` vs ≤50 % BP, `×1.3 → ×1.2` at 0.9–1.1, unchanged 1.0 vs stronger.
-Combined: `×3.24 → ×2.25` vs weak (+125 %), `×2.34 → ×1.80` vs similar (+80 %),
-`×1.8 → ×1.5` vs stronger. Unlock, thresholds and alignment gains unchanged.
+Result: permanent Ascension `×1.8 → ×1.45` (+80 % → **+45 %**). Judgment:
+`×1.8 → ×1.4` vs ≤50 % BP, `×1.3 → ×1.15` at 0.9–1.1, unchanged 1.0 vs stronger.
+Combined: `×3.24 → ×2.03` vs weak (+103 %), `×2.34 → ×1.67` vs similar (+67 %),
+`×1.8 → ×1.45` vs stronger. Unlock, thresholds and alignment gains unchanged.
 
 Notes:
 
@@ -1495,7 +1496,7 @@ Changed (`race_balance.json` → `bioandroid`):
 | `bioCloneHealthShare` | 0.3 | **0.15** |
 | `bioCloneDamageShare` | 0.1 | **0.05** |
 | `bioCloneCooldownSeconds` | 120 | **90** |
-| `bioAdaptPerStep` | 0.01 | **0.02** |
+| `bioAdaptPerStep` | 0.01 | **0.03** |
 | `bioGrowthIntervalMinutes` | 120 | **60** |
 | `bioPerfectionGain` | 0.01 | **0.015** |
 
@@ -1511,7 +1512,7 @@ Result:
 - Two Cell Jr clones at 15 % max HP / 5 % melee damage, 90 s cooldown, capped at
   `bioMaxClones` 2. Utility/distraction, not extra DPS carries.
 - Borrowed Human/Saiyan/Frost/Namek effects 15 % → 30 %.
-- Adaptation cap +10 % → +20 % at low HP.
+- Adaptation cap +10 % → +30 % at low HP.
 - Perfection +60 % cap unchanged, but ~40 h instead of ~120 h.
 - HP regen 0.5x → 0.70x the standard Overhaul rate. (`0.75` is hard-reset to
   `0.5` by Overhaul's config migration, so 0.70 is the safe value.)
@@ -1605,6 +1606,44 @@ Retest: with 5 donors, trigger the ritual at 42k/stat and a full ki pool. Record
 damage taken vs Blue on the same target, (4) one low-level run (~10k stats) to
 confirm it is not unusable early. If it feels too weak, raise `powerBonus` to
 0.2; if it ends too early, lower `energyDrain` to 1.0.
+
+---
+
+## 37. Racial outlier follow-up
+
+Follow-up audit after §29–35. Four outliers were tightened and one under-tuned
+race was nudged up.
+
+- **Majin absorption — saga characters blocked.** `unabsorbableEntities` now
+  includes `dragonminez:saga_*` and `dmzsparking:saga_*`. Before this, a
+  1,000,000-HP saga boss produced a `min(snapshot, maxTotalStats)` snapshot of
+  ~210,000 at the 35k cap, and at `statCopyRatio 0.3` that granted
+  ~38k–63k flat STR/SKP/PWR **per absorption**, stackable, far outside the
+  +50–60 % racial budget. Mobs and players remain absorbable.
+- **Namekian — cap 0.5 → 0.4.** Assimilation still reaches its cap in ~6 uses /
+  ~9 minutes, but the ceiling is now +40 % to STR/SKP/STM/DEF/PWR instead of
+  +50 %. This keeps the fast-ramp identity while bringing the practical power
+  below the slower, broader Saiyan Zenkai.
+- **Glind — applied the low end of the §34 fallback.** `ascensionMaxBonus`
+  0.5→**0.45**, `judgmentMaxMultiplier` 1.5→**1.4**,
+  `judgmentSimilarMultiplier` 1.2→**1.15**. Combined: +67 % vs similar,
+  +103 % vs ≤50 % BP, +45 % vs stronger (was +80 %/+125 %/+50 %).
+- **Bio Android — adaptation 0.02 → 0.03 per step.** Low-HP adaptation cap
+  +20 % → +30 %, addressing Bio’s position as the weakest racial. Clone damage
+  share remains 0.05; if Bio still feels weak after this, the next single step is
+  0.05→0.08, not another adaptation bump.
+
+Also corrected the stale §31 comparison: Namekian is +40 % (not +100 %), and
+Saiyan’s conditional peak is ~2.25× base (Zenkai ×1.5 × Fury ×1.5), not 2.48×.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/settings.json`,
+`DMZ-Rebalance/config/majinabsorption/race_balance.json`,
+`DMZ-Rebalance/config/dmzrevamp/racials/namekianrevamp.json`, and this file.
+
+Retest: fresh Majin or cleared absorption list (confirm saga characters are
+rejected and ordinary mobs still work); reset racial progress for Namekian and
+Saiyan; max-alignment Glind vs similar/weak/strong; Bio at ~50 % and ~10 % HP
+with and without clones.
 
 ---
 
