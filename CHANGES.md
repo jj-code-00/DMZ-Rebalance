@@ -279,6 +279,28 @@ The instance currently has `dmzlockonparty-1.0.0.jar` installed.
 
 ---
 
+## 11. HP removed from Battle Power
+
+File: `config/dmzrevamp/custom_BP.json`
+
+Changed keys:
+
+- `playerStats.maxHealth.enabled` — `true` → **`false`** (weight left at `0.07142857`)
+- `mobStats.maxHealth.enabled` — `true` → **`false`** (weight left at `0.25`)
+
+Reason: HP should not inflate Battle Power on either side. A rule with
+`"enabled": false` contributes exactly 0 to `totalStats` (verified in
+`CustomBattlePowerConfig.weightedValue`), so the weight values are kept as
+inactive records of the previous tuning rather than deleted.
+
+Both sides are affected, so relative BP between a player and a mob stays broadly
+comparable, but absolute BP numbers drop. The drop is proportionally larger on
+mobs, where health was a big share of weighted `totalStats`. Mob BP also feeds
+ki-sense display, Speed Dodge, strike clashes and Noea NPC stat scaling, so those
+should be retested.
+
+---
+
 ## Validation
 
 ```bash
