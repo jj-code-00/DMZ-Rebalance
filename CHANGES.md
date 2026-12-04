@@ -648,6 +648,32 @@ VIT/DEF follow `VIT = DEF = F`; `maxCostMultiplier` is 0.40. The later
 
 ---
 
+## 19. BP-gated threshold — Underdog TP
+
+File: `config/dmzzero/server.toml` → `[growth.underdog]`
+
+- `minRatio`: 1.25 → **2.7**
+
+Why: BP uses exponent 2.425, so `1.25×` BP is only a **1.096×** stat gap. The
+underdog bonus therefore fired against enemies barely stronger than the player.
+`2.7×` BP corresponds to **1.5×** stats, which is a real underdog fight. The
+existing curve above the threshold is unchanged (`perRatio 0.5`, `maxBonus 2.0`):
++85% TP at 1.5× stats, capped at +200% at 2× stats.
+
+Deliberately left unchanged:
+
+- `combat.json` speed-dodge BP ratios (`2.0 / 1.0 / 10.0`). Those are already
+  BP-ratio-based and produce sensible stat gaps: 2.0× BP ≈ 1.33× stats to start
+  dodging, 10× BP ≈ 2.58× stats for full progress. Scaling by the exponent would
+  make dodge nearly impossible.
+- `fighters.toml → livingWorld.mentors.strongerPercent` (200). Mentor checks use
+  the living-world fighter power scale (`SparringStats.health` uses exponent
+  0.3377), not player BP.
+- `fighters.toml → livingWorld.life.kiSenseShare` (50). It compares NPC power to
+  player BP on a separate scale; not a pure BP-ratio threshold.
+
+---
+
 ## Validation
 
 ```bash

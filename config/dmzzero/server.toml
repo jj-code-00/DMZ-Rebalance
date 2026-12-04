@@ -1,0 +1,1123 @@
+
+[growth]
+
+	[growth.potential]
+		#The first master to unlock your power (Guru, Elder Kai or Babidi) raises Potential by 1, up to 5.
+		awakening = true
+		#TP bonus for each Potential level above 1. At 0.5, Potential 3 earns x2.
+		#Range: 0.0 ~ 10.0
+		tpPerLevel = 0.5
+		#Form mastery bonus for each Potential level above 1.
+		#Range: 0.0 ~ 10.0
+		masteryPerLevel = 0.5
+		#Zenkai boost added for each Potential level above 1, in normal boosts. 0 turns it off.
+		#Range: 0.0 ~ 4.0
+		zenkaiPerLevel = 1.0
+
+	[growth.tenaciousBody]
+		#Human passive: faster stamina regen. Lost when turned into an android.
+		enabled = true
+		#Extra stamina regen with Tenacious Body, in percent.
+		#Range: 0 ~ 500
+		bonus = 25
+
+	[growth.kiMastery]
+		#In a fully mastered transformation, ki techniques cost less ki and ki blasts hit harder.
+		enabled = true
+		#What a ki technique's ki cost is multiplied by at full mastery. 0.5 is half.
+		#Range: 0.0 ~ 1.0
+		costMultiplier = 0.5
+		#Extra ki blast damage at full mastery, as a share. 0.15 is 15% more.
+		#Range: 0.0 ~ 2.0
+		damageBonus = 0.15
+
+	[growth.formMastery]
+		#Winning a duel or battle, or beating your rival, while in a form gives that form mastery.
+		enabled = true
+		#Mastery for a duel win, in percent of the form's max mastery.
+		#Range: 0.0 ~ 100.0
+		duelWin = 5.0
+		#Mastery for a battle win, in percent of the form's max mastery.
+		#Range: 0.0 ~ 100.0
+		battleWin = 8.0
+		#Mastery for beating your rival, in percent of the form's max mastery.
+		#Range: 0.0 ~ 100.0
+		rivalWin = 10.0
+		#Minutes before the same player earns mastery from a win again.
+		#Range: 0 ~ 1440
+		cooldownMinutes = 10
+
+	[growth.underdog]
+		#Beating something with more battle power than you pays extra TP, more the bigger the gap.
+		enabled = true
+		#How many times your battle power the foe needs before it pays extra.
+		#Range: 1.0 ~ 100.0
+		minRatio = 2.7
+		#Extra TP for each time stronger the foe is, as a share of DMZ's TP for the kill.
+		#Range: 0.0 ~ 10.0
+		perRatio = 0.5
+		#Most extra TP from one kill, as a share of DMZ's TP for the kill.
+		#Range: 0.0 ~ 100.0
+		maxBonus = 2.0
+		#Minutes before beating the same player pays extra again. Creatures have no wait.
+		#Range: 0 ~ 10080
+		playerCooldownMinutes = 10
+
+	[growth.rivals]
+		#Whoever last beat you becomes your rival. Beating them back pays a title and bonus TP.
+		enabled = true
+		#Bonus TP for beating your rival, as a share of DMZ's TP for that kill.
+		#Range: 0.0 ~ 100.0
+		bonus = 1.0
+		#Minutes before the same rival pays a bonus again.
+		#Range: 0 ~ 10080
+		cooldownMinutes = 30
+		#/dmzzero rival shadow calls up a copy of your rival that knocks down instead of killing.
+		shadows = true
+		#Shadow strength compared with the real rival. 1 is equal.
+		#Range: 0.25 ~ 2.0
+		shadowStrength = 1.0
+		#Minutes between rival shadows.
+		#Range: 0 ~ 1440
+		shadowCooldownMinutes = 10
+		#Minutes before a rival shadow fades.
+		#Range: 1 ~ 60
+		shadowMinutes = 5
+
+	[growth.diary]
+		#Keep a training diary: /dmzzero today shows the TP you earned today and yesterday, by where it came from.
+		enabled = true
+
+[fighting]
+
+	[fighting.impacts]
+		#Transforming cracks the ground, strikes lightning and sends out a shockwave.
+		transformations = true
+		#Charging ki cracks the ground. Longer charges and stronger forms crack more.
+		auras = true
+		#Lightning near players in forms that have it. Visual only: no fire, no damage.
+		lightning = true
+		#Crack marks on the ground around charging and transforming players. Visual only.
+		groundCracks = true
+		#Auras and transformations break glass, plants and stone. Follows DMZ's ki griefing rules.
+		destruction = true
+		#Mastered forms stop flickering past smoothAt and stop breaking things at calmAt.
+		masteryCalms = true
+		#Share of max mastery at which a form stops flickering.
+		#Range: 0.0 ~ 1.0
+		smoothAt = 0.5
+		#Share of max mastery at which a form stops cracking and breaking things. Above 1 means never.
+		#Range: 0.0 ~ 2.0
+		calmAt = 1.0
+		#A character's first time in a form gets a bigger burst and the form's name on screen.
+		firstTimeMoments = true
+		#Beam and strike clashes crack the ground, shake the camera and explode when they end.
+		clashes = true
+		#Charging and transforming over water throws spray and splashes.
+		waterReactions = true
+		#Two players facing each other with auras up throw sparks and crack the ground between them.
+		standoffs = true
+		#Most blocks between two players for a standoff.
+		#Range: 2.0 ~ 32.0
+		standoffRange = 8.0
+		#Clash and standoff sparks use each side's color.
+		clashColors = true
+		#Shockwaves, sonic booms and smashes near trees tear leaves loose. Particles only.
+		leaves = true
+		#With destruction on, strong forms' shockwaves strip leaf blocks. They heal like other ki damage.
+		leafStrip = true
+		#Weakest form tier whose shockwave strips leaf blocks. Super Saiyan 3 is 4.
+		#Range: 1 ~ 5
+		leafStripTier = 4
+		#Charging near lava throws up embers, and shockwaves make it spit. No damage, no blocks changed.
+		lavaReactions = true
+		#Strong shockwaves and clashes shake dust from the ceiling above them.
+		ceilings = true
+		#Weakest form tier whose shockwave shakes ceilings. Super Saiyan 2 is 3.
+		#Range: 1 ~ 5
+		ceilingTier = 3
+		#Most stalactites one shockwave or clash knocks down, with destruction on. They hurt nobody and heal. 0 is none.
+		#Range: 0 ~ 32
+		ceilingStalactites = 8
+
+	[fighting.transformBurst]
+		#Finishing a transformation sends a shockwave that pushes enemies and ki blasts away. Party members are spared.
+		enabled = true
+		#Burst radius in a tier 1 form, in blocks. Each tier above adds 1.
+		#Range: 1.0 ~ 32.0
+		radius = 5.0
+		#Burst push strength. 1 is normal.
+		#Range: 0.0 ~ 5.0
+		strength = 1.0
+		#Seconds before the same player's next burst.
+		#Range: 0 ~ 600
+		cooldownSeconds = 10
+		#The burst also throws incoming ki blasts back the way they came.
+		deflectBlasts = true
+
+	[fighting.giants]
+		#Giant forms like the Great Ape stomp when they land and shrug off knockback from smaller fighters.
+		enabled = true
+		#Size, in times normal, that counts as a giant. The Great Ape is 3.8, the Orange Giant 2.8.
+		#Range: 1.1 ~ 20.0
+		minScale = 2.5
+		#A giant landing from a fall pushes away everyone nearby that it may hit.
+		stomp = true
+		#Stomp push strength. 1 is normal.
+		#Range: 0.0 ~ 5.0
+		stompStrength = 1.0
+		#Seconds between one giant's stomps.
+		#Range: 0 ~ 60
+		stompCooldownSeconds = 2
+		#Stomps leave a small crater that heals like other ki damage. Follows DMZ's ki griefing rules.
+		craters = true
+		#Fighters much smaller than a giant can't knock it back.
+		steady = true
+		#Attacker size, as a share of the giant's, needed to knock it back.
+		#Range: 0.0 ~ 1.0
+		steadyRatio = 0.6
+
+	[fighting.smash]
+		#Heavy knockback slams the target into the block it hits, with dust and cracks.
+		enabled = true
+		#Knockback speed that counts as a smash, in blocks per tick. DMZ's momentum punch is 1.8.
+		#Range: 0.2 ~ 10.0
+		speed = 1.0
+		#A smash a player causes breaks glass and plants and cracks the block hit. Follows [fighting.impacts] destruction.
+		destruction = true
+
+	[fighting.swat]
+		#Punch an incoming ki ball at the right moment to knock it where you look. Not beams or Spirit Bombs.
+		enabled = true
+		#Most blocks from you a ki ball can be when you punch it.
+		#Range: 1.5 ~ 6.0
+		reach = 3.5
+		#Strongest ki ball you can swat: one dealing at most this share of your max health.
+		#Range: 0.0 ~ 10.0
+		maxShare = 0.5
+		#Biggest ki ball you can swat. DMZ's small ki ball is 3, medium 10, giant 17.5.
+		#Range: 0.0 ~ 1000.0
+		maxSize = 10.0
+		#Ticks after a missed swat before the next punch can swat.
+		#Range: 0 ~ 100
+		missTicks = 8
+		#Speed of a swatted ki ball, in times its incoming speed.
+		#Range: 0.5 ~ 4.0
+		speedBoost = 1.2
+		#Blaze and ghast fireballs, wither skulls and shulker bullets can be swatted too. They break no blocks after.
+		fireballs = true
+
+	[fighting.arrows]
+		#Arrows and tridents glance off fighters far stronger than whoever shot them.
+		bounce = true
+		#Times the shooter's battle power you need for its arrows to bounce off. DMZ gives every mob one.
+		#Range: 1.0 ~ 1000.0
+		ratio = 10.0
+		#Battle power you need before any arrow bounces off, skeletons' included.
+		#Range: > 0
+		minPower = 1000
+		#Punch an incoming arrow at the right moment to catch it. Uses the [fighting.swat] reach.
+		catching = true
+
+	[fighting.callouts]
+		#Fired ki attacks carry their technique name, shown over the caster on DMZ Zero clients.
+		techniqueNames = true
+		#Strike attacks send their technique name to DMZ Zero clients nearby, shown over the striker.
+		strikeNames = true
+		#Players can write what they shout for each of their techniques, instead of its name.
+		battleCries = true
+
+	[fighting.techniqueSets]
+		#Save what's in your technique slots as named sets and swap them: /dmzzero techniques, or the ; key.
+		enabled = true
+		#Sets each character can keep.
+		#Range: 1 ~ 16
+		maxSets = 4
+		#Seconds between two switches. 0 is no wait.
+		#Range: 0 ~ 600
+		switchSeconds = 3
+
+	[fighting.bows]
+		#The higher your DragonMineZ speed, the faster you draw a bow.
+		enabled = true
+		#Most extra drawing speed. 0.5 is 50% faster than vanilla.
+		#Range: 0.0 ~ 0.5
+		maxBoost = 0.5
+
+	[fighting.weapons]
+		#A weapon that barely hurts a far stronger fighter rings off with sparks. The damage stays the same.
+		ring = true
+		#Times the attacker's battle power a fighter needs for weapons to ring off.
+		#Range: 1.0 ~ 1000.0
+		ratio = 10.0
+		#Battle power a fighter needs before any weapon rings off.
+		#Range: > 0
+		minPower = 1000
+		#Most of the fighter's max health a hit can take and still ring off.
+		#Range: 0.0 ~ 1.0
+		maxShare = 0.05
+
+	[fighting.techniqueBooks]
+		#Players can write their own ki attacks in a book for others to learn: /dmzzero techniques write.
+		enabled = true
+		#TP price of learning from a book. 1 is DragonMineZ's own price to import a technique, 0 is free.
+		#Range: 0.0 ~ 10.0
+		price = 1.0
+
+[beams]
+
+	[beams.cancel]
+		#The Cancel beam key (M) ends your own ki wave early.
+		enabled = true
+
+	[beams.deflect]
+		#Blocking a much weaker fighter's beam knocks it into the sky. You have to face it.
+		enabled = true
+		#Times the caster's battle power you need to deflect a player's beam.
+		#Range: 1.0 ~ 100.0
+		ratio = 3.0
+		#A creature's beam can be deflected if its hit would take at most this share of your max health.
+		#Range: 0.0 ~ 10.0
+		share = 0.25
+		#Most degrees you can look away from a beam and still deflect it.
+		#Range: 10 ~ 120
+		angle = 60
+
+	[beams.combined]
+		#Party members' beams fired together in the same direction merge into one bigger beam.
+		enabled = true
+		#Most ticks between beams for them to merge. 20 ticks is 1 second.
+		#Range: 1 ~ 200
+		fireWindowTicks = 20
+		#Most degrees between beam directions for them to merge.
+		#Range: 1 ~ 120
+		maxAngle = 75
+		#Most beams in one combined beam.
+		#Range: 2 ~ 16
+		maxBeams = 4
+		#Share of each joining beam's damage the combined beam gains.
+		#Range: 0.0 ~ 5.0
+		damageShare = 1.0
+		#Share of each joining beam's size the combined beam gains.
+		#Range: 0.0 ~ 5.0
+		sizeShare = 0.5
+
+	[beams.recoil]
+		#Firing a beam pushes you back. Waves push the most, ki balls not at all.
+		enabled = true
+		#Recoil strength. At 1, a full wave fired straight down lifts you about 5 blocks.
+		#Range: 0.0 ~ 5.0
+		strength = 1.0
+
+	[beams.cannon]
+		#A player's Special Beam Cannon bores a one-block tunnel through what it hits and keeps going.
+		enabled = true
+		#Most blocks one Special Beam Cannon bores through.
+		#Range: 1 ~ 64
+		depth = 8
+		#Hardest block it bores through. Stone is 1.5, obsidian 50. Bedrock never gives.
+		#Range: 0.0 ~ 1000.0
+		maxHardness = 50.0
+
+[ki]
+
+	[ki.share]
+		#Giving ki teaches both players each other's ki, so Power Sense can name them.
+		teachKi = true
+		#Three or more players giving ki to one crack the ground around them. Visual only.
+		groupShare = true
+
+	[ki.transfusion]
+		#Giving ki to a knocked-down player gets them up when the bar fills. Uses a World Boss revive.
+		enabled = true
+		#Seconds a transfusion takes with one donor. Each extra donor makes it faster.
+		#Range: 1.0 ~ 120.0
+		seconds = 8.0
+		#Share of max health a player gets up with.
+		#Range: 0.05 ~ 1.0
+		health = 0.25
+		#Most donors that speed up one transfusion.
+		#Range: 1 ~ 32
+		maxDonors = 5
+
+	[ki.toss]
+		#Ctrl+Alt+left-click a player to throw them some of your ki.
+		enabled = true
+		#Share of your max ki in one toss.
+		#Range: 0.01 ~ 1.0
+		share = 0.15
+		#Most blocks a toss reaches.
+		#Range: 4 ~ 64
+		range = 16
+		#Seconds between tosses.
+		#Range: 0 ~ 600
+		cooldownSeconds = 8
+
+	[ki.senzuToss]
+		#With a senzu bean in your hand, the same Ctrl+Alt+left-click throws the bean instead. Reaches as far as tossRange.
+		enabled = true
+		#Seconds between senzu throws.
+		#Range: 0 ~ 600
+		cooldownSeconds = 2
+		#Whoever catches a senzu eats it at once if it restores something they're missing. Otherwise it goes in their inventory.
+		eatOnCatch = true
+
+	[ki.nature]
+		#Animals, villagers and plants near a charging Spirit Bomb add energy to it. Nothing is harmed.
+		enabled = true
+		#Blocks around the caster that give energy.
+		#Range: 4 ~ 64
+		range = 24
+		#Most energy nature adds to one Spirit Bomb, in the caster's ki bars.
+		#Range: 0.05 ~ 10.0
+		bars = 1.0
+		#Minutes before an area gives energy again.
+		#Range: 0 ~ 1440
+		cooldownMinutes = 10
+		#Blocks around a spot that gave energy that count as drained.
+		#Range: 8 ~ 512
+		area = 64
+
+	[ki.powerSense]
+		#Weaker players nearby feel a much stronger player transform, with the direction.
+		enabled = true
+		#Blocks it's felt from. Doubled with DMZ's Ki Sense skill.
+		#Range: 16 ~ 1024
+		range = 160
+		#How many times stronger in battle power the transforming player must be.
+		#Range: 1.0 ~ 1000.0
+		ratio = 1.5
+		#Name the player when you know their ki: you fought, partied or are rivals.
+		names = true
+		#You feel it when a DMZ saga fighter or world boss far stronger than you appears nearby.
+		arrivals = true
+		#Seconds before the same player feels another arrival.
+		#Range: 0 ~ 3600
+		arrivalCooldownSeconds = 30
+
+	[ki.kamiWatch]
+		#Crouch still on Kami's Lookout to sense every strong power in the dimension, with direction and distance.
+		enabled = true
+		#Seconds to crouch still before the watch starts.
+		#Range: 0 ~ 30
+		crouchSeconds = 3
+		#Weakest power sensed, as a share of your own battle power.
+		#Range: 0.0 ~ 10.0
+		minShare = 0.25
+		#Most powers shown at once, strongest first.
+		#Range: 1 ~ 32
+		maxShown = 12
+		#The watch also senses DMZ's strong creatures and saga fighters, not only players.
+		creatures = true
+
+	[ki.scouters]
+		#Scouters work as radios: /sc <message> or a chat line starting with # reaches the same scouter color.
+		channels = true
+		#DMZ Zero players can ping what they aim at (Y) for their scouter channel.
+		pings = true
+		#Most blocks a ping reaches.
+		#Range: 16 ~ 512
+		pingRange = 128
+		#A scouter warns you when a power level nearby suddenly jumps.
+		spikeAlerts = true
+		#Most blocks a scouter picks up a power spike from.
+		#Range: 16 ~ 1024
+		spikeRange = 192
+		#How many times higher a reading must get within 3 seconds to count as a spike.
+		#Range: 1.1 ~ 1000.0
+		spikeRatio = 1.5
+		#Readings below this never count as a spike.
+		#Range: > 0
+		spikeMin = 1000
+		#Players can mute someone's scouter talk and pings with /dmzzero scouter mute <player>.
+		mute = true
+		#Looking through a spyglass while wearing a scouter reads power from farther away.
+		spyglass = true
+		#Most blocks a scouter reads power from through a spyglass. Without one it reads 20.
+		#Range: 20 ~ 256
+		spyglassRange = 128
+
+	[ki.overcharge]
+		#With DMZ's Ki Boost skill, ki charges past full during DMZ's ki overcharge (the surge) and fades back after.
+		enabled = true
+		#Percent past full that each Ki Boost level adds.
+		#Range: 0.0 ~ 100.0
+		percentPerLevel = 12.5
+		#Most percent past full, whatever the Ki Boost level.
+		#Range: 0.0 ~ 400.0
+		maxPercent = 50.0
+		#Charging in an overcharge fills the whole extra at least this fast. 0 leaves it to DMZ's own charging.
+		#Range: 0 ~ 600
+		fillSeconds = 8
+		#Seconds the whole extra takes to fade back to full after the overcharge. 0 drops it at once.
+		#Range: 0 ~ 600
+		fadeSeconds = 10
+
+[travel]
+
+	[travel.flight]
+		#Fast, low flight leaves a wake of spray, leaves, dust or snow.
+		wake = true
+		#Flight speed that leaves a wake, in blocks per tick. DMZ's flight tops out near 2.
+		#Range: 0.1 ~ 10.0
+		wakeSpeed = 0.6
+		#Most blocks above the ground that still leave a wake.
+		#Range: 1 ~ 16
+		wakeHeight = 5
+		#Flying faster than boomSpeed sets off a sonic boom. With destruction on, it breaks glass nearby.
+		sonicBoom = true
+		#Flight speed that sets off a sonic boom, in blocks per tick.
+		#Range: 0.2 ~ 20.0
+		boomSpeed = 1.5
+		#Flying off the ground fast kicks up a ring of dust. With destruction on, it blows nearby grass away.
+		takeoffs = true
+		#Speed, in blocks per tick, that counts as taking off. Only the first few ticks off the ground count.
+		#Range: 0.1 ~ 10.0
+		takeoffSpeed = 0.5
+		#A hard landing from a dive or a long fall kicks up dust with a thud. DMZ Zero players crouch a moment.
+		landings = true
+		#Falling speed, in blocks per tick, that counts as a hard landing. 0.9 is about a 7 block fall.
+		#Range: 0.2 ~ 10.0
+		landingSpeed = 0.9
+		#Fast flight breaks leaves and glass in your path instead of stopping you. Needs destruction on.
+		throughTrees = true
+		#Flight speed, in blocks per tick, that breaks through leaves and glass.
+		#Range: 0.1 ~ 10.0
+		throughSpeed = 0.6
+		#Ticks of flight cleared ahead of a flyer, plus their ping. Raise it if flyers still bump into leaves.
+		#Range: 0 ~ 10
+		throughAhead = 6
+		#Flying with DragonMineZ's Fly skill, you mine as fast as you do on the ground.
+		fullSpeedMining = true
+		#Share of your mining speed on the ground you keep in flight. 1 is all of it, 0.2 is vanilla's.
+		#Range: 0.2 ~ 1.0
+		miningSpeed = 1.0
+
+	[travel.running]
+		#Running faster than vanilla sprinting kicks up dust, sand, snow or bits of grass behind you. No blocks change.
+		dust = true
+		#Running speed, in blocks per tick, that kicks up dust. Vanilla sprinting is about 0.28, sprint jumping 0.36.
+		#Range: 0.1 ~ 10.0
+		speed = 0.4
+
+	[travel.lightFeet]
+		#Fighters who can fly don't trample farmland when they jump or land.
+		enabled = true
+		#DragonMineZ Fly skill level needed to step lightly.
+		#Range: 1 ~ 100
+		flyLevel = 1
+
+	[travel.lifts]
+		#Crouch and right-click a party member with an empty hand, then stand up, to ride on their back.
+		enabled = true
+		#Most blocks away a party member can be to climb on.
+		#Range: 1.0 ~ 8.0
+		reach = 4.0
+		#Seconds of slow falling after you let go in the air. 0 turns it off.
+		#Range: 0 ~ 30
+		floatSeconds = 5
+		#Crouch and right-click an animal with an empty hand to carry it over your head. Pets only by their owner.
+		carryAnimals = true
+		#The same for villagers and wandering traders.
+		carryVillagers = true
+		#Widest animal or villager you can pick up, in blocks. A cow is 0.9, a polar bear 1.4.
+		#Range: 0.3 ~ 4.0
+		carryMaxWidth = 1.5
+
+	[travel.shoulder]
+		#Party members crouching right next to someone using DragonMineZ's Instant Transmission go along.
+		enabled = true
+		#Most blocks from the traveller someone can crouch and still go along.
+		#Range: 0.5 ~ 4.0
+		reach = 1.5
+		#Most people who can go along at once.
+		#Range: 0 ~ 8
+		most = 4
+		#Share of the traveller's max ki each person taken along costs.
+		#Range: 0.0 ~ 1.0
+		kiCost = 0.05
+		#Only the traveller's DragonMineZ party can go along.
+		partyOnly = true
+
+	[travel.underwater]
+		#With your head underwater you mine as fast as on land, swimming or standing.
+		fullSpeedMining = true
+		#Share of your mining speed on land you keep underwater. It never goes below vanilla's.
+		#Range: 0.04 ~ 1.0
+		miningSpeed = 1.0
+
+	[travel.ladders]
+		#The higher your DragonMineZ speed, the faster you climb up and down ladders and vines.
+		enabled = true
+		#Most extra climbing speed. 0.5 is 50% faster than vanilla.
+		#Range: 0.0 ~ 0.5
+		maxBoost = 0.5
+
+	[travel.boats]
+		#The higher your DragonMineZ speed, the faster you row a boat on water.
+		enabled = true
+		#Most extra rowing speed. 0.5 is 50% faster than vanilla.
+		#Range: 0.0 ~ 0.5
+		maxBoost = 0.5
+
+	[travel.minecarts]
+		#Punching a minecart on rails with an empty hand sends it down the track. Crouch to break it instead.
+		punch = true
+		#Blocks per second the strongest punch sends a minecart. 8 is as fast as plain rails let one go.
+		#Range: 1.0 ~ 8.0
+		maxSpeed = 8.0
+		#Seconds a punched minecart keeps its speed before it slows down.
+		#Range: 0.0 ~ 30.0
+		rollSeconds = 3.0
+
+[versus]
+
+	[versus.duels]
+		#/dmzzero duel <player> starts a one-on-one fight in a ring. Lethal hits knock down instead.
+		enabled = true
+		#Ring radius, in blocks.
+		#Range: 8 ~ 128
+		radius = 24
+		#Minutes before a duel ends in a draw.
+		#Range: 1 ~ 60
+		minutes = 5
+		#Most blocks away you can challenge someone from.
+		#Range: 8 ~ 1024
+		challengeRange = 64
+		#Seconds a challenge stays open.
+		#Range: 10 ~ 600
+		challengeSeconds = 60
+		#Seconds outside the ring before you lose by ring-out.
+		#Range: 1 ~ 60
+		ringOutSeconds = 5
+		#Players can turn duel challenges away with /dmzzero duel off.
+		optOut = true
+		#Seconds before someone you declined can challenge you again. 0 turns the wait off.
+		#Range: 0 ~ 3600
+		declineWaitSeconds = 60
+
+	[versus.battles]
+		#/dmzzero battle open starts a free-for-all on a Null Realm stage. The last one standing wins.
+		enabled = true
+		#Stage radius, in blocks.
+		#Range: 12 ~ 64
+		stageRadius = 28
+		#Minutes before a battle ends in a draw.
+		#Range: 1 ~ 60
+		minutes = 10
+		#Seconds to join an open battle.
+		#Range: 10 ~ 600
+		joinSeconds = 60
+		#Most fighters in one battle.
+		#Range: 2 ~ 64
+		maxFighters = 16
+		#Blocks the battle announcement reaches from the opener. 0 is the whole server.
+		#Range: 0 ~ 100000
+		announceRange = 0
+
+	[versus.fusion]
+		#Fusing and splitting up throw aura bursts, and a pair's first fusion shows the fused name.
+		moments = true
+
+[world]
+
+	[world.healing]
+		#Blocks broken in ki fights come back after healMinutes, unless something was placed there since.
+		enabled = true
+		#Minutes before damaged blocks start coming back.
+		#Range: 0 ~ 10080
+		delayMinutes = 10
+		#Most blocks restored per second in each dimension.
+		#Range: 1 ~ 4000
+		blocksPerSecond = 160
+		#Most damaged blocks remembered per dimension.
+		#Range: 0 ~ 1000000
+		maxBlocks = 50000
+		#Heal craters, cut terrain and laser explosions from DMZ's ki attacks. Those blocks drop nothing.
+		kiBlasts = true
+		#Heal DMZ Zero's own damage: glass, plants and roughened ground.
+		impacts = true
+		#Sand and gravel that fall into a hole waiting to heal go back up when it heals, and drop nothing.
+		fallenBlocks = true
+		#Shenron and Porunga can grant Heal the land: all damage in the wisher's dimension comes back fast.
+		wish = true
+		#Blocks restored per second after the wish.
+		#Range: 1 ~ 20000
+		wishBlocksPerSecond = 2000
+		#Most server time healing may use each tick, in ms, shared by every dimension. The rest waits a tick.
+		#Range: 0.05 ~ 50.0
+		millisPerTick = 1.0
+
+	[world.moon]
+		#Ki attacks fired at the moon through open sky destroy it. No Oozaru by moonlight until it returns.
+		destroyable = true
+		#In-game days until a destroyed moon returns. One day is 20 minutes.
+		#Range: 1 ~ 100
+		returnDays = 3
+		#Destroying the moon reverts Oozaru in that dimension, unless a Fake Moon is near them.
+		revertsOozaru = true
+		#Every moon but the new moon lets a Saiyan go Oozaru. Off: the full moon only, 1 night in 8, as in DragonMineZ.
+		oozaruAnyMoon = true
+		#How far off the moon you can look to start the Oozaru charge. Straight up always counts. 0 leaves only that.
+		#Range: 0.0 ~ 45.0
+		oozaruLookDegrees = 18.0
+
+	[world.villages]
+		#Villagers react to DMZ alignment: good fighters pay less, evil ones pay more and are feared.
+		enabled = true
+		#Price cut for good fighters, in percent.
+		#Range: 0.0 ~ 90.0
+		heroDiscount = 20.0
+		#Price increase for evil fighters, in percent.
+		#Range: 0.0 ~ 400.0
+		villainMarkup = 40.0
+		#Villagers flee evil fighters and call iron golems when enough of them panic.
+		villagersFlee = true
+		#Blocks an evil fighter has to come within before villagers flee.
+		#Range: 1 ~ 16
+		fleeRange = 8
+		#Iron golems attack evil fighters on sight.
+		golemsAttack = true
+
+	[world.animals]
+		#Animals run from a raised aura far stronger than they are. Horses rear, wolves whine, and your own pets stay.
+		enabled = true
+		#Blocks around a raised aura that animals run from.
+		#Range: 2.0 ~ 48.0
+		radius = 12.0
+		#How many times stronger than an animal you have to be before it runs. DMZ gives a cow about 13, a horse 56.
+		#Range: 1.0 ~ 1000.0
+		ratio = 10.0
+		#How fast they run, as a share of their walking speed.
+		#Range: 0.5 ~ 3.0
+		runSpeed = 1.6
+
+	[world.diets]
+		#Water bottles feed Namekians, and other food fills them less.
+		namekianDiet = true
+		#Hunger a water bottle fills for a Namekian.
+		#Range: 0 ~ 20
+		waterHunger = 4
+		#Saturation modifier of a water bottle for a Namekian. Bread is 0.6.
+		#Range: 0.0 ~ 5.0
+		waterSaturation = 0.3
+		#Share of the usual hunger and saturation other food gives a Namekian. At least 1 per bite.
+		#Range: 0.0 ~ 1.0
+		namekianFoodFactor = 0.5
+		#Food in the dmzzero:sweets tag fills Majins more.
+		majinDiet = true
+		#Times the usual hunger and saturation sweets give a Majin.
+		#Range: 1.0 ~ 10.0
+		majinSweetsFactor = 2.0
+		#In-game days one senzu bean keeps your hunger bar full. One day is 20 minutes. 0 turns it off.
+		#Range: 0 ~ 100
+		senzuDays = 10
+
+	[world.timeChamber]
+		#Farther from the Time Chamber house the air gets hotter, colder and thinner, and TP rises. No damage.
+		depths = true
+		#Blocks from the house where depth 1 starts.
+		#Range: 8 ~ 100000
+		outAt = 64
+		#Blocks from the house where depth 2 and thin air start.
+		#Range: 16 ~ 100000
+		deepAt = 192
+		#Blocks from the house where depth 3 starts.
+		#Range: 32 ~ 100000
+		farAt = 384
+		#TP multiplier at depth 1, on top of every other TP bonus.
+		#Range: 1.0 ~ 100.0
+		outTp = 1.25
+		#TP multiplier at depth 2.
+		#Range: 1.0 ~ 100.0
+		deepTp = 1.5
+		#TP multiplier at depth 3.
+		#Range: 1.0 ~ 100.0
+		farTp = 2.0
+		#Minutes for one hot and one cold spell.
+		#Range: 1 ~ 120
+		cycleMinutes = 6
+		#From depth 2, exertion uses up air and running out leaves you winded. Frost Demons and Majins don't need it.
+		thinAir = true
+		#DMZ's Time Chamber TP bonus multiplies with its other TP bonuses instead of adding to them.
+		htcOnTop = true
+		#In-game days each character may spend in the Time Chamber, as in the show. One day is 20 minutes. 0 is no limit.
+		#Range: 0 ~ 1000
+		limitDays = 2
+		#Shenron and Porunga can grant more time in the Time Chamber.
+		wish = true
+		#In-game days each wish adds.
+		#Range: 1 ~ 1000
+		wishDays = 2
+		#DMZ's passive form mastery is multiplied by this while you stay transformed in the Time Chamber. 1 is off.
+		#Range: 1.0 ~ 10.0
+		masteryMultiplier = 3.0
+
+		[world.timeChamber.training]
+			#Refight the saga bosses and mobs you've beaten as training copies that drop nothing (key K, /dmzzero training).
+			enabled = true
+			#Training copies only come in the Time Chamber.
+			onlyInChamber = true
+			#Training copies each player can have out at once. Every player training adds this many mobs.
+			#Range: 1 ~ 20
+			maxOpponents = 3
+			#Percent of the usual TP a fight with a training copy pays, after every other bonus.
+			#Range: 0 ~ 100
+			tpPercent = 50
+			#Percent of the usual form mastery a fight with a training copy pays, hits dealt and taken.
+			#Range: 0 ~ 100
+			masteryPercent = 50
+
+	[world.saibamen]
+		#DMZ's Saibamen drop seeds. Plant one in farmland or dirt and a Saibaman climbs out.
+		enabled = true
+		#Chance a wild Saibaman drops a seed when a player kills it.
+		#Range: 0.0 ~ 1.0
+		dropChance = 0.35
+		#Chance a Saibaman grown from a seed drops one. Above 0 lets a player keep a supply going.
+		#Range: 0.0 ~ 1.0
+		sproutedDropChance = 0.0
+		#Seconds from planting until the Saibaman climbs out.
+		#Range: 1 ~ 3600
+		sproutSeconds = 60
+		#Most seeds one player can have growing at once.
+		#Range: 1 ~ 32
+		maxPerPlayer = 3
+
+	[world.garden]
+		#/dmzzero garden lists your senzu bushes, Saibaman seeds and Trees of Might, and where they are.
+		enabled = true
+		#On joining, a chat line names what of yours became ready while you were away.
+		awayNotice = true
+		#Most things that line names. The rest are only counted.
+		#Range: 1 ~ 64
+		awayNoticeMax = 6
+
+	[world.senzuGarden]
+		#A senzu bean planted in farmland grows a bush that gives senzu beans.
+		enabled = true
+		#In-game days a bush takes to ripen, after planting and after each picking. One day is 20 minutes.
+		#Range: 0.1 ~ 30.0
+		daysToRipen = 3.0
+		#Senzu beans each ripe bush gives when picked.
+		#Range: 1 ~ 8
+		beansPerPick = 1
+		#Senzu bushes each player can have growing at once.
+		#Range: 1 ~ 16
+		bushesPerPlayer = 3
+		#A bush planted within this many blocks of DragonMineZ's Korin ripens faster. 0 turns it off.
+		#Range: 0 ~ 128
+		korinRange = 32
+		#How many times faster a bush near Korin ripens.
+		#Range: 1.0 ~ 10.0
+		korinSpeed = 2.0
+		#A chat line tells you when one of your bushes ripens while you're online.
+		ripeNotice = true
+
+	[world.plowing]
+		#Crouching and punching grass or dirt with an empty hand plows it into farmland, for a little TP.
+		enabled = true
+		#TP for each plowed block, as a share of DMZ's TP per hit. 0 pays nothing.
+		#Range: 0.0 ~ 5.0
+		tpShare = 0.5
+		#Plowed blocks a day that pay TP. Plowing past it still works.
+		#Range: 0 ~ 1000
+		blocksPerDay = 64
+
+	[world.waterfall]
+		#Standing still under a waterfall pays a little TP every so often, up to a daily count.
+		enabled = true
+		#Blocks of falling water, counted up from your head, that make a waterfall.
+		#Range: 1 ~ 16
+		height = 3
+		#Seconds of standing still under the falls for each payment.
+		#Range: 1 ~ 600
+		seconds = 10
+		#TP for each payment, as a share of DMZ's TP per hit. 0 pays nothing.
+		#Range: 0.0 ~ 5.0
+		tpShare = 0.5
+		#Payments a day. Staying under the falls past it pays nothing until the next in-game day.
+		#Range: 0 ~ 1000
+		paysPerDay = 30
+
+	[world.ajissa]
+		#An Ajissa sapling a Namekian plants grows into a tree within an in-game day.
+		enabled = true
+		#Most in-game hours a sapling takes to grow. It grows somewhere between a quarter of this and all of it.
+		#Range: 1.0 ~ 240.0
+		maxHours = 24.0
+
+	[world.treeOfMight]
+		#A Might Tree Fruit planted in grass grows a Tree of Might that drains the land and bears fruit.
+		enabled = true
+		#In-game days the tree takes to grow.
+		#Range: 0.1 ~ 30.0
+		daysToGrow = 3.0
+		#In-game days between its fruits. At most 3 hang at once.
+		#Range: 0.1 ~ 30.0
+		fruitDays = 2.0
+		#Blocks around the grown tree whose grass it drains to coarse dirt. 0 drains nothing.
+		#Range: 0 ~ 12
+		drainRadius = 8
+		#Seconds between drained blocks.
+		#Range: 5 ~ 600
+		drainSeconds = 30
+		#Most grass blocks one tree drains.
+		#Range: 0 ~ 400
+		maxDrained = 120
+		#Trees of Might each player can have at once.
+		#Range: 1 ~ 8
+		treesPerPlayer = 1
+
+	[world.punchMachine]
+		#DMZ's Punch Machine remembers each player's best hit and best total over a few seconds.
+		enabled = true
+		#Seconds a total runs from your first hit. Changing it starts the totals' records over.
+		#Range: 1 ~ 60
+		windowSeconds = 10
+		#The server keeps the hardest Punch Machine hit. /dmzzero pmchampion shows it.
+		champion = true
+
+	[world.patternWish]
+		#Shenron can grant clothing patterns of the wisher's choice, picked from a menu.
+		enabled = true
+		#Clothing patterns each wish lets you pick.
+		#Range: 1 ~ 20
+		picks = 3
+
+	[world.armorStands]
+		#Crouch and right-click an armor stand with an empty hand to pose it. A click on its legs goes back a pose.
+		enabled = true
+		#Posing an armor stand goes through the Fusion Dance's two poses too.
+		fusionPoses = true
+		#Posing an armor stand goes through the Ginyu Force's five poses too.
+		ginyuPoses = true
+
+	[world.gravityRoom]
+		#A Gravity Device switches itself off once no player has been in its room for a while.
+		enabled = true
+		#Seconds the room stays empty before the device switches off.
+		#Range: 1 ~ 3600
+		emptySeconds = 30
+		#Players in a gravity room are warned when its Gravity Device is about to run out of star energy.
+		fuelWarning = true
+		#Seconds of star energy left when the warning comes.
+		#Range: 5 ~ 600
+		fuelWarningSeconds = 30
+		#Dropped items, arrows and other things in the air fall faster in a gravity room.
+		pull = true
+		#The most gravity things fall with, however high the Gravity Device is set.
+		#Range: 1.0 ~ 100.0
+		maxPull = 10.0
+
+	[world.capsuleCase]
+		#The Capsule Case opens. Off, it stays shut and keeps its capsules.
+		enabled = true
+
+	[world.senzuBag]
+		#Senzu you pick up go into a Senzu Bag you carry. Each player: /dmzzero senzustore off.
+		autoStore = true
+		#The Bottomless Senzu Bag (creative tab) works. Off, it does nothing and keeps its beans.
+		bottomless = true
+		#With Sophisticated Backpacks installed: its Feeding Upgrade doesn't feed you senzu.
+		keptInBackpacks = true
+
+	[world.cropHarvest]
+		#Right-clicking a ripe DragonMineZ crop picks it and replants it with one of its seeds.
+		enabled = true
+
+	[world.compost]
+		#DragonMineZ's leaves, flowers and other plants go in a composter. A change takes effect after a restart.
+		enabled = true
+
+	[world.trader]
+		#New wandering traders also sell a few DragonMineZ goods.
+		enabled = true
+		#DragonMineZ goods each wandering trader brings.
+		#Range: 1 ~ 8
+		goods = 2
+		#How much their DragonMineZ goods cost. 2 is twice the emeralds.
+		#Range: 0.1 ~ 10.0
+		prices = 1.0
+
+	[world.piglins]
+		#Piglins sometimes barter a DragonMineZ good instead of their usual one.
+		enabled = true
+		#Chance that a barter gives a DragonMineZ good.
+		#Range: 0.0 ~ 1.0
+		chance = 0.15
+
+	[world.sniffers]
+		#Sniffers sometimes dig up one of DragonMineZ's plants, flowers or saplings.
+		enabled = true
+		#Chance that a dig finds something of DragonMineZ's.
+		#Range: 0.0 ~ 1.0
+		chance = 0.5
+
+	[world.phantoms]
+		#DragonMineZ's Meditation skill keeps phantoms away for longer without sleep.
+		meditation = true
+		#Extra sleepless nights before phantoms come, per Meditation level.
+		#Range: 0.0 ~ 10.0
+		nightsPerLevel = 1.0
+
+	[world.recipes]
+		#DragonMineZ's flowers craft into dyes. A change takes effect after /reload or a restart.
+		flowerDyes = true
+		#With Create installed: crush Namek's ores, mill its flowers and saw its logs. Takes effect after /reload.
+		create = true
+		#With Farmer's Delight installed: cut DragonMineZ's logs, flowers and meat. Takes effect after /reload.
+		farmersDelight = true
+		#DragonMineZ's flowers make suspicious stew. A change takes effect after /reload or a restart.
+		flowerStew = true
+
+[magic]
+	#Glinds cast spells with DMZ's Action key in Racial mode. Needs DMZ Zero on the player's client.
+	enabled = true
+	#Glinds have DMZ's Instant Transmission at its top level from the start.
+	instantTransmission = true
+
+	[magic.telekinesis]
+		#A Glind spell: lift a weaker mob, or pull a dropped item to you. Cast again to throw what you hold.
+		enabled = true
+		#Most blocks away you can grab something.
+		#Range: 2.0 ~ 48.0
+		range = 16.0
+		#Blocks in front of you that a held mob floats.
+		#Range: 2.0 ~ 10.0
+		holdDistance = 4.0
+		#Longest you can hold something before it drops.
+		#Range: 1 ~ 60
+		maxSeconds = 10
+		#Share of your max ki a grab costs. 0.05 is 5%.
+		#Range: 0.0 ~ 1.0
+		kiCost = 0.05
+		#Share of your max ki each second of holding costs.
+		#Range: 0.0 ~ 1.0
+		kiPerSecond = 0.02
+		#You can lift things up to this many times your own power. 1 is as strong as you.
+		#Range: 0.1 ~ 10.0
+		strengthRatio = 1.0
+		#Glinds can also lift weaker players, where PvP is on. A held player breaks free by charging ki.
+		players = false
+		#Telekinesis pulls dropped items and experience to you.
+		items = true
+		#Blocks a tick a thrown mob flies.
+		#Range: 0.2 ~ 4.0
+		throwSpeed = 1.8
+		#Share of your melee damage a thrown mob takes when it slams into something at full speed.
+		#Range: 0.0 ~ 5.0
+		throwDamage = 0.5
+		#Seconds after a throw or a drop before you can grab again.
+		#Range: 0 ~ 60
+		cooldownSeconds = 2
+		#Seconds a held player has to charge ki to break free.
+		#Range: 1 ~ 30
+		breakFreeSeconds = 2
+
+	[magic.rockLift]
+		#A Glind spell: tear a block with open air above it out of the ground, hold it, and throw it.
+		enabled = true
+		#Hardest block it can tear out. Stone is 1.5, deepslate 3, obsidian 50.
+		#Range: 0.0 ~ 50.0
+		maxHardness = 3.0
+		#Share of your max ki tearing a block out costs. Holding it costs what telekinesis does.
+		#Range: 0.0 ~ 1.0
+		kiCost = 0.06
+		#Blocks a tick a thrown rock flies.
+		#Range: 0.2 ~ 4.0
+		throwSpeed = 2.0
+		#Share of your melee damage a rock deals when it hits at full speed.
+		#Range: 0.0 ~ 5.0
+		damage = 0.75
+		#Seconds after a throw before you can tear out another.
+		#Range: 0 ~ 60
+		cooldownSeconds = 2
+		#Most blocks one lift holds. Keep the key down to pull more around the first. 1 is a single rock.
+		#Range: 1 ~ 40
+		clusterBlocks = 20
+		#Ticks between each extra block while you hold the key. 20 ticks is 1 second.
+		#Range: 1 ~ 40
+		clusterTicks = 4
+		#How far from the first block, in blocks, the others can come from.
+		#Range: 1 ~ 5
+		clusterRadius = 3
+		#Share of your max ki each extra block costs.
+		#Range: 0.0 ~ 1.0
+		clusterKiCost = 0.015
+		#How many times harder a full cluster hits than one rock. Each mob is hit once a throw.
+		#Range: 1.0 ~ 10.0
+		clusterDamage = 2.5
+		#Extra blocks one lift holds for each tier of the form you're in. 0 keeps every form at clusterBlocks.
+		#Range: 0 ~ 20
+		clusterPerTier = 4
+		#Most blocks one lift ever holds, in any form.
+		#Range: 1 ~ 120
+		clusterMost = 40
+
+	[magic.telekineticWave]
+		#A Glind spell: shove every mob in front of you back. It deals no damage itself.
+		enabled = true
+		#Blocks the wave reaches.
+		#Range: 2.0 ~ 24.0
+		range = 8.0
+		#Degrees either side of where you look that the wave covers.
+		#Range: 5.0 ~ 90.0
+		angle = 40.0
+		#Blocks a tick something right in front of you is shoved; half that at the edge of the range.
+		#Range: 0.2 ~ 4.0
+		strength = 1.6
+		#Share of your max ki a wave costs.
+		#Range: 0.0 ~ 1.0
+		kiCost = 0.08
+		#Seconds between waves.
+		#Range: 0 ~ 60
+		cooldownSeconds = 4
+
+	[magic.mend]
+		#A Glind spell: stand still and spend ki to repair the armor you're wearing.
+		enabled = true
+		#Longest a mend lasts. It stops early once everything is repaired.
+		#Range: 1 ~ 30
+		seconds = 4
+		#Share of each piece's durability repaired every second.
+		#Range: 0.01 ~ 1.0
+		repairShare = 0.25
+		#Share of your max ki each second of mending costs.
+		#Range: 0.0 ~ 1.0
+		kiPerSecond = 0.04
+		#Mend the armor of the player you're looking at instead of your own, with your ki.
+		friends = true
+		#Blocks away a player can be to have their armor mended.
+		#Range: 1.0 ~ 32.0
+		friendRange = 8.0
+		#Only players in your DragonMineZ party can have their armor mended by you.
+		friendsPartyOnly = true
+
+[server]
+
+	[server.messages]
+		#Blocks within which others see duel news, first transformations and combined beams. 0 is nobody.
+		#Range: 0 ~ 1024
+		newsRange = 64
+
+	[server.status]
+		#Permission level needed for /dmzzero status. 2 is ops, 0 lets every player use it.
+		#Range: 0 ~ 4
+		permission = 2
+		#Time each feature's work every server tick, for /dmzzero status.
+		timing = true
+		#Seconds of server ticks each /dmzzero status report covers.
+		#Range: 5 ~ 600
+		seconds = 60
+
+	[server.backups]
+		#Keeps copies of each player's DragonMineZ character. Ops restore one with /dmzzero backup.
+		enabled = true
+		#Copies kept per player.
+		#Range: 1 ~ 50
+		keep = 5
+		#Minutes between two copies while a player is online.
+		#Range: 5 ~ 1440
+		minutes = 60
+
