@@ -52,6 +52,26 @@ public final class SprintModeSwapEvents {
         return sendingModePacket;
     }
 
+    /**
+     * Sends the activation packet for the anti-fall handler. FlightModeC2S with
+     * the default -1 target activates flight when the fly skill is inactive.
+     * Uses the same gate as the mode packets so NetworkHandlerModePacketMixin
+     * lets it through.
+     */
+    public static boolean requestActivation() {
+        if (sendingModePacket) {
+            return false;
+        }
+
+        sendingModePacket = true;
+        try {
+            NetworkHandler.sendToServer(new FlightModeC2S());
+        } finally {
+            sendingModePacket = false;
+        }
+        return true;
+    }
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {

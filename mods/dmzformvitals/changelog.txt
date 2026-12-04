@@ -1,0 +1,9 @@
+DMZ Form Vitals changelog
+=========================
+
+1.0.0
+- Server-side mixin on StatsEvents#applyHealthBonus.
+- Descending a form now keeps the current health percentage instead of
+  clamping current health to the new maximum (which could heal to full).
+- Transforming up is unchanged.
+- Targets DragonMineZ 2.2.1 on Forge 1.20.1 / 47.4.28.

@@ -1942,6 +1942,84 @@ Synced: `DMZ-Rebalance/config/dragonminez/combat.json` and this file.
 
 ---
 
+## 45. Anti-fall flight while locked on / in clash — dmzflightmodeswap 1.1.0 → 1.2.0
+
+Source: `mods/dmzflightmodeswap/`
+
+New client tick handler `AntiFallFlight`:
+
+- Triggers when the player is **locked on** (`LockOnEvent.getLockedTarget() != null`)
+  or in a **ki clash** (`ClientBeamClashState.isActive()`) or **strike clash**
+  (`ClientStrikeClashState.isActive()`).
+- And is airborne / falling (`fallDistance >= 0.5`, not on ground, not in
+  water/lava, not climbing, not elytra-flying).
+- And has `fly` and `kicontrol` at level > 0, and flight is not already active.
+- Sends `FlightModeC2S()` (the default `-1` target) to activate combat flight,
+  rate-limited to one attempt per 500 ms.
+- Does **not** auto-disable; flight stays on until the player toggles it off.
+- No `fly`/`kicontrol` = nothing happens (the server packet would reject it
+  anyway).
+
+Supporting changes:
+
+- `SprintModeSwapEvents.requestActivation()` added; it sends through the
+  existing `sendingModePacket` gate so `NetworkHandlerModePacketMixin` allows
+  the packet.
+- `mods.toml` now depends on `dmzrevamp [2.2.4,2.3.0)` for the strike-clash
+  state.
+- `build.gradle` compiles against `libs/dmzrevamp-2.2.4.jar` (compileOnly).
+- Built jar: `build/libs/dmzflightmodeswap-1.2.0.jar`; installed as
+  `minecraft/mods/dmzflightmodeswap-1.2.0.jar`. Old 1.1.0 moved out of the
+  mods folder.
+
+Scope: client-side only. Lock-on is a client state, so a server-side addon
+cannot see it without a new sync packet. A modified client can ignore this.
+
+Retest: (1) lock on and mine the block under you; (2) lock on and walk off a
+ledge; (3) ki clash over a pit; (4) strike clash; (5) jump while locked on
+(should not activate); (6) no fly skill (nothing); (7) already flying / in
+Search (no duplicate packet).
+
+Synced: `DMZ-Rebalance/mods/dmzflightmodeswap/` and this file.
+
+---
+
+## 46. Descending forms keeps health % — dmzformvitals 1.0.0
+
+Source: `mods/dmzformvitals/`
+
+Problem: transforming up adds a form's VIT multiplier to max health and
+`StatsData.restoreMultiplierGains` also adds the max-HP gain to current health.
+Descending had no counterpart, so `StatsEvents.applyHealthBonus` only clamped
+current health down to the smaller max on the next tick — the health percentage
+jumped up, often to 100 % (a free heal on every descend).
+
+Fix: server-side mixin on `StatsEvents#applyHealthBonus`
+(`FormVitalsMixin`). Captures current/max health at HEAD; at RETURN, if max
+health fell, sets current health to `oldHealth / oldMax * newMax`, clamped to
+`[1, newMax]`. Max-health increases (transforming), dead players, non-finite
+values and changes smaller than 0.01 are left alone.
+
+- Covered paths: manual descend, stack-form descend, right-click revert to base,
+  upkeep auto-drop, scripted/quest form removal.
+- Not changed: transform top-up, ki/stamina pool behaviour, any config value.
+- One-tick delay (the max-health attribute is refreshed on the player tick).
+- Like any max-HP decrease in the DMZ modifier path, a VIT respec also keeps
+  the percentage instead of just clamping.
+
+Built with JDK 17 against `libs/dragonminez-2.2.1.jar`; jar is
+`build/libs/dmzformvitals-1.0.0.jar`, installed as
+`minecraft/mods/dmzformvitals-1.0.0.jar`. Full restart required (new mod;
+`/reload` cannot load it).
+
+Retest: descend at ~100 %, ~75 % and ~25 % HP through a base-form chain; descend
+a stack form; let upkeep auto-drop a form; then transform at low HP and confirm
+the existing top-up still behaves as before.
+
+Synced: `DMZ-Rebalance/mods/dmzformvitals/` and this file.
+
+---
+
 ## Validation
 
 ```bash
