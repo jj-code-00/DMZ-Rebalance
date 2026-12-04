@@ -1,0 +1,14 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Mod build output and local dependencies
+build/
+.gradle/
+run/
+mods/*/libs/
+
+# Logs
+*.log
