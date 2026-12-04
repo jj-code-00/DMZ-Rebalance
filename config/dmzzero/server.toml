@@ -12,7 +12,7 @@
 		masteryPerLevel = 0.5
 		#Zenkai boost added for each Potential level above 1, in normal boosts. 0 turns it off.
 		#Range: 0.0 ~ 4.0
-		zenkaiPerLevel = 1.0
+		zenkaiPerLevel = 0.5
 
 	[growth.tenaciousBody]
 		#Human passive: faster stamina regen. Lost when turned into an android.

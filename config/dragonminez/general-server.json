@@ -297,7 +297,7 @@
       "enabled": true,
       "absorptionAmount": 3,
       "absorptionCooldownSeconds": 600,
-      "absorptionHealthRegen": 0.3,
+      "absorptionHealthRegen": 0.2,
       "absorptionStatCopy": 0.04,
       "absorptionBoosts": [
         "STR",
@@ -575,8 +575,8 @@
     "interruptCooldownSeconds": 30.0,
     "cooldownMinutes": 30.0,
     "durationMinutes": 5.0,
-    "powerBonus": 0.3,
-    "mutantPowerBonus": 0.45
+    "powerBonus": 0.15,
+    "mutantPowerBonus": 0.25
   },
   "worldBoss": {
     "contributionRange": 150,

@@ -1155,6 +1155,459 @@ expensive, lower only its `kiCostMultiplier` to 0.85.
 
 ---
 
+## 29. Namekian assimilation + regen
+
+Files:
+
+- `config/dmzrevamp/racials/namekianrevamp.json`
+- `config/majinabsorption/race_balance.json` (`namekian` block)
+
+Problem: assimilation reached its permanent cap in ~7 uses. At `statBoostRatio
+0.15`, `effectDecayPerUse 0.02`, `maxBonusCurrentStatRatio 1.0` and
+`cooldownSeconds 0`, that is ~9 seconds of spamming (25-tick charge) for +100 %
+to all seven stats, including VIT and ENE, plus a 35 % max-HP heal per use. It was
+the strongest racial in the pack and inflated HP/ki on top of the ×3.5 health
+tuning. AP's Namekian regen and rebirth were both off, so the race had no
+sustain identity outside the assimilation spike.
+
+Changed (`namekianrevamp.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `cooldownSeconds` | 0 | **90** |
+| `statBoostRatio` | 0.15 | **0.10** |
+| `healthRegenRatio` | 0.35 | **0.20** |
+| `maxBonusCurrentStatRatio` | 1.0 | **0.5** |
+| `effectDecayPerUse` | 0.02 | **0.03** |
+| `boostedStats` | STR, SKP, STM, DEF, VIT, PWR, ENE | **STR, SKP, STM, DEF, PWR** |
+
+Changed (`race_balance.json` → `namekian`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `regenEnabled` | false | **true** |
+| `namekRegenPerSecond` | 0.015 | **0.003** |
+| `namekRegenMaxPerSecond` | 0.05 | **0.008** |
+
+Result: +50 % cap to combat stats in ~6 uses / ~9 minutes (90 s each). No VIT/ENE
+inflation, so the ×3.5 HP baseline is preserved. Heal 20 % per use. Out-of-combat
+regen is 0.48 %/s after 6 s calm, ramping to 0.8 %/s by ~17 s. `rebirthEnabled`
+stays false.
+
+Notes:
+
+- `namekianrevamp.json` is self-rewriting on load; re-read it after a restart.
+- Bonus stats are in player NBT; reset racial progress before retesting, or the
+  old +100 % stacks will mask the change.
+- `maxAssimilationUses 0` now auto-limits to ~33 uses at 3 % decay; the +50 % cap
+  is reached well before that.
+
+Retest: reset racial progress, then record uses/time to cap, HP/ki before and
+after, regen at 6 s and 15 s out of combat, and boss survivability. If the race
+feels too weak, raise regen to 0.004/0.010; if too strong, lower to 0.002/0.006.
+
+---
+
+## 30. Human potential + full-ki passive
+
+Files:
+
+- `config/majinabsorption/race_balance.json` (`human` block)
+- `config/dmzrevamp/racials/humanrevamp.json`
+
+Problem: Human stacked two offense passives. AP Potential was a x2.1 burst for
+50 s on a 60 s cooldown (~+92 % average to STR/SKP/PWR), and Overhaul's full-ki
+boost added +20 % to STR/SKP/PWR/DEF at >90 % ki, which is near-permanent with
+Human ki regen. Combined ~x2.3 (+130 %), well above the +50-60 % racial budget
+used for the Namekian pass, and Human's early forms had already been retuned to
+2.0/2.5/4.5.
+
+Changed (`race_balance.json` -> `human`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `potentialMaxMultiplier` | 2.1 | **1.8** |
+| `potentialMaxSeconds` | 50 | **40** |
+| `potentialCooldownSeconds` | 60 | **75** |
+
+Changed (`humanrevamp.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `fullKiPowerBoost` | 0.2 | **0.10** |
+
+Result: Potential is +80 % at full charge for 40 s / 75 s (~+43 % average), and
+the full-ki passive is +10 % (Androids +5 % via
+`androidUpgradedFullKiPowerBoostMultiplier 0.5`). Combined ~x1.57 (+57 %).
+Ki regen +25 %, Android 2x regen and the Android barrier are unchanged.
+
+Notes:
+
+- `humanrevamp.json` is self-rewriting on load; re-read it after a restart.
+- Potential is still a build-up burst (25-100 via damage dealt/taken), so real
+  uptime is below the 40/75 ceiling.
+- If Human feels weak against Saiyan at the same saga, the conservative step is
+  1.9 / 45 / 70 + 0.15; if still too strong, 1.7 / 35 / 75 + 0.10.
+
+Retest: reset racial progress, then record burst damage with and without
+Potential, uptime, the full-ki passive at high and low ki, and Android Upgraded.
+
+---
+
+## 31. Saiyan racial passives — Zenkai cap/decay, Fury, Potential amplifier
+
+Files:
+
+- `config/dmzrevamp/racials/saiyanrevamp.json`
+- `config/majinabsorption/race_balance.json` (`saiyan` block)
+- `config/dmzzero/server.toml` (`[growth.potential]`)
+
+Problem: at the 35k cap Saiyan stacked three permanent systems: Overhaul Zenkai
+(+100 % base to all six stats, reachable), AP Fury (+85 % STR/SKP/PWR below
+90 % HP, near-permanent), and a +0.15 release bonus. Zero Potential multiplied
+Zenkai gains by up to x5 at Potential 5. The conditional peak was ~x4.25 base
+before forms, above every other race's permanent passive.
+
+Changed (`saiyanrevamp.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `maxBonusBaseStatRatio` | 1.0 | **0.5** |
+| `statBonusPerStack` | 0.005 | **0.003** |
+| `deathPreventionMaxStacks` | 48 | **32** |
+| `zenkaiDecayPerUse` | 0.02 | **0.03** |
+| `maxZenkaiReleaseBonus` | 0.15 | **0.10** |
+
+Changed (`race_balance.json` -> `saiyan`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `furyMaxBonus` | 0.85 | **0.50** |
+| `furyThreshold` | 0.9 | **0.80** |
+
+Changed (`server.toml` -> `[growth.potential]`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `zenkaiPerLevel` | 1.0 | **0.5** |
+
+Result: permanent Zenkai cap +100 % -> +50 %; a 24-stack near-death grants
+7.2 % (was 12 %), lethal-survive 9.6 % (was 24 %); 33 uses to cap (was 50);
+release +15 % -> +10 %; Fury +50 % below 80 % HP (was +85 % below 90 %);
+P5 Zenkai x5 -> x3. Conditional peak ~x4.25 -> ~x2.48 base, slightly below
+Namekian's +100 % permanent and above it only while Fury is active.
+
+Notes:
+
+- `saiyanrevamp.json` is self-rewriting on load; re-read after restart.
+- Zenkai bonuses are permanent NBT; existing characters above the 0.5 cap keep
+  the excess. Retest on a fresh Saiyan or reset racial progress.
+- `general-server.json -> racialSkills.saiyan` is the native Zenkai config and
+  is not used while the racial is `saiyanrevamp`; left untouched.
+- Namekian assimilation remains the next racial outlier if further parity is
+  needed.
+
+Retest: reset racial progress, then record (1) time/uses to reach the Zenkai
+cap, (2) melee/ki/HP/DEF at 0, 5, 10 and capped Zenkai, (3) Fury damage above
+and below 80 % HP, (4) a boss fight at the 35k cap.
+
+---
+
+## 32. Frost Demon racials — Cruelty cap, Dangerously Fast
+
+Files:
+
+- `config/majinabsorption/race_balance.json` (`arcosian` block)
+- `config/dmzrevamp/racials/frostrevamp.json`
+
+Problem: Frost stacked two multiplicative offense passives. AP Cruelty is
+`+5 %/stack × 16 = 1.8×` STR/SKP/PWR, and Overhaul Dangerously Fast is
+`+0.5 % per 1 % missing HP = 1.5×` SKP/PWR at 0 % HP. Both are `*` bonus stats,
+and `BonusStats.calculateBonus` multiplies every `*` entry
+(`multiplierProduct *= bonus.value`), so the ceiling was `1.8 × 1.5 = 2.7`
+(**) +170 % SKP/PWR**, +80 % STR) at max stacks and near death. After the
+§29–31 passes that was the highest conditional ceiling in the pack. The high
+drain on Frost's top forms (1.9–2.6) only partly offsets it, so this is a
+moderate pass rather than the aggressive one.
+
+Changed (`race_balance.json` -> `arcosian`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `crueltyPerStack` | 0.05 | **0.04** |
+| `crueltyMaxStacks` | 16 | **15** |
+
+Changed (`frostrevamp.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `speedAndPowerBoostPerMissingHpPercent` | 0.005 | **0.003** |
+
+Result: Cruelty cap +80 % -> **+60 %**; Dangerously Fast cap +50 % -> **+30 %**;
+combined `2.7× -> 2.08×` (**+170 % -> +108 %** SKP/PWR; STR stays Cruelty-only at
++60 %). Attack stamina reduction (50 %), tail proc (15 % / 0.4× / 20 ticks) and
+`arcosian.enabled = false` are unchanged.
+
+Notes:
+
+- `arcosianbase.json` was not touched; the `arcosianbase` mod is not installed
+  (`ClassNotFoundException` in the log), so its `baseFormMultipliers` are dead
+  config.
+- Cruelty bonuses are stored in player NBT and recompute on the next kill/decay.
+  An existing 16-stack character may show the old value until a stack changes;
+  Dangerously Fast recalculates every 10 ticks.
+- `frostrevamp.json` is self-rewriting on load; its `_comments` text still says
+  0.005 because the comment string is hardcoded in `FrostDemonRacialConfig`.
+- Frost forms were not touched; §13/§16 already retuned them and the top forms
+  pay 1.9–2.6 drain.
+
+Retest: reset racial progress or use a fresh Frost Demon, then record (1) stacks
+and time to cap in an add-heavy fight, (2) damage at capped Cruelty and at low
+HP, (3) whether `fifth`/`metalcore` remain sustainable with mastery, and (4) a
+single-target boss with no adds, where Cruelty stays low and only Dangerously
+Fast applies. If Frost feels weak, the conservative step is `0.045 / 16 + 0.003`
+(+72 % / +30 %); if still strong, `0.035 / 14 + 0.0025` (+49 % / +25 %).
+
+---
+
+## 33. Majin absorption — slower, form-gated
+
+`majinabsorption/settings.json` is the live Majin absorption system; AP's
+`RacialSkillLogicMixin` cancels DMZ's handler, so `dmzrevamp/racials/majinrevamp.json`
+is inert and was not touched.
+
+Changed:
+
+| File | Key | Old | New |
+|---|---|---:|---:|
+| `majinabsorption/settings.json` | `statCopyRatio` | 0.4 | **0.30** |
+|  | `mobStatFactor` | 8.0 | **5.0** |
+|  | `levelPowerShare` | 0.80 | **0.50** |
+|  | `formPowerShare` | 0.20 | **0.50** |
+|  | `mobFullPowerLevel` | 200.0 | **400.0** |
+|  | `playerFullPowerLevel` | 300.0 | **600.0** |
+|  | `cooldownSeconds` | 180 | **240** |
+|  | `reabsorbSameTargetSeconds` | 600 | **900** |
+| `dragonminez/general-server.json` | `racialSkills.majin.absorptionHealthRegen` | 0.30 | **0.20** |
+
+Reason: the 80% level share made `progress` hit ~1 at a very low level, so the
+intended early ramp and the Majin forms barely mattered. Each 1,000-HP unlisted mob
+also paid `1000 × 8 = 8,000` snapshot points at up to ×0.24, and the 30% heal on a
+180 s cooldown made absorption a sustain engine as well as a stat engine.
+
+Effect (unlisted 1,000-HP mob, `formMultiplier = 0.6`):
+
+| State | Progress | Ratio | Flat STR/SKP/PWR |
+|---|---:|---:|---:|
+| Before, level 200, 1 form | 0.65 | 0.156 | 1,248 |
+| Before, level 300+, 4 forms | 1.00 | 0.240 | 1,920 |
+| After, level 200, 1 form | 0.50 | 0.090 | 450 |
+| After, level 200, 4 forms | 0.875 | 0.158 | 788 |
+| After, level 600, 4 forms | 1.00 | 0.180 | 900 |
+
+So early Majin is ~64% weaker per absorption, capped Majin is ~53% weaker, and the
+Kid→Ultra ladder now carries half of the progress instead of 20%. Heal 30% → 20%.
+
+Saga absorption was left enabled (`autoSagaEntities: ["dragonminez:saga_*"]`), per
+plan A; `canOverpower` still gates targets and the longer cooldown slows farming.
+If saga snapshots still dominate, the next step is to add the major saga bosses to
+`unabsorbableEntities` rather than cutting `statCopyRatio` further.
+
+Notes:
+
+- AP absorption has no cumulative cap; the per-entry `min(snapshot, maxTotalStats)`
+  cap is the only ceiling. The remaining levers, in order, are `statCopyRatio`
+  (0.30 → 0.25), `mobStatFactor` (5 → 4), then saga targeting.
+- Absorption entries live in player NBT. The passive-reset wish clears AP racial
+  progress but not the absorption list; a clean retest needs a fresh Majin or a
+  manual list clear.
+- `majinabsorption/*.json` is replaced on an AP version bump; keep this copy in the
+  repo before updating AP.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/settings.json`,
+`DMZ-Rebalance/config/dragonminez/general-server.json`, and this file.
+
+Retest: fresh Majin (or cleared absorption list), record (1) flat stat gain from one
+ordinary mob and one saga character, (2) progress with Kid only vs Ultra, (3) time
+to refill after an absorption, and (4) whether the 20% heal still carries a fight.
+
+---
+
+## 34. Glind racial — Ascension and Judgment
+
+File: `config/majinabsorption/race_balance.json` (`glind` block)
+
+Problem: Glind stacked a permanent +80 % Ascension (`×1.8` to STR/SKP/PWR at
+alignment 0 or 100) with Judgment, which added `×1.8` vs targets at ≤50 % BP and
+`×1.3` at 0.9–1.1. Against trash that was `×3.24` (+224 %); against similar BP it
+was `×2.34` (+134 %), above the +50–60 % permanent / ~+110 % conditional budget
+used for the §29–33 racial passes. Unlock is ally-only (+50 % for 60 s / 300 s)
+and was left alone as the support identity.
+
+Changed (`race_balance.json` → `glind`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `ascensionMaxBonus` | 0.8 | **0.5** |
+| `judgmentMaxMultiplier` | 1.8 | **1.5** |
+| `judgmentSimilarMultiplier` | 1.3 | **1.2** |
+
+Result: permanent Ascension `×1.8 → ×1.5` (+80 % → **+50 %**). Judgment:
+`×1.8 → ×1.5` vs ≤50 % BP, `×1.3 → ×1.2` at 0.9–1.1, unchanged 1.0 vs stronger.
+Combined: `×3.24 → ×2.25` vs weak (+125 %), `×2.34 → ×1.80` vs similar (+80 %),
+`×1.8 → ×1.5` vs stronger. Unlock, thresholds and alignment gains unchanged.
+
+Notes:
+
+- `race_balance.json` persists across restarts; AP only replaces it on a version bump.
+- Ascension is recomputed and re-applied every second from alignment, so the new
+  cap takes effect after a restart without a character reset. Judgment is per-hit.
+  An active Unlock buff or cooldown is stored in player NBT and may carry over.
+- Glind forms were already retuned in §13/§16; this pass is racial only.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/race_balance.json` and this file.
+
+Retest: max-alignment Glind, record (1) damage vs a stronger boss (Judgment 1.0,
+Ascension only), (2) vs a similar-BP mob, (3) vs a ≤50 %-BP mob, and (4) Unlock on
+an ally. If Glind feels weak, the conservative step is `0.55 / 1.6 / 1.25`; if
+still strong, `0.45 / 1.4 / 1.15`.
+
+---
+
+## 35. Bio Android racial — clones, composite, adaptation
+
+Files:
+
+- `config/majinabsorption/race_balance.json` (`bioandroid` block)
+- `config/dmzrevamp/racials/bioandroidrevamp.json`
+
+Problem: Bio Android's kit was a 15 % composite of the other racials, with its
+signature Cell Jr clones disabled, adaptation capped at +10 %, perfection taking
+~120 h, and HP regen at 0.5x. The four borrowed racials were also tightened in
+§29–33, so Bio's 15 % share shrank again.
+
+Changed (`race_balance.json` → `bioandroid`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `cellJrEnabled` | false | **true** |
+| `bioMaxClones` | 3 | **2** |
+| `bioCloneHealthShare` | 0.3 | **0.15** |
+| `bioCloneDamageShare` | 0.1 | **0.05** |
+| `bioCloneCooldownSeconds` | 120 | **90** |
+| `bioAdaptPerStep` | 0.01 | **0.02** |
+| `bioGrowthIntervalMinutes` | 120 | **60** |
+| `bioPerfectionGain` | 0.01 | **0.015** |
+
+Changed (`bioandroidrevamp.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `effectMultiplier` | 0.15 | **0.30** |
+| `healthRegenMultiplier` | 0.5 | **0.70** |
+
+Result:
+
+- Two Cell Jr clones at 15 % max HP / 5 % melee damage, 90 s cooldown, capped at
+  `bioMaxClones` 2. Utility/distraction, not extra DPS carries.
+- Borrowed Human/Saiyan/Frost/Namek effects 15 % → 30 %.
+- Adaptation cap +10 % → +20 % at low HP.
+- Perfection +60 % cap unchanged, but ~40 h instead of ~120 h.
+- HP regen 0.5x → 0.70x the standard Overhaul rate. (`0.75` is hard-reset to
+  `0.5` by Overhaul's config migration, so 0.70 is the safe value.)
+
+Notes:
+
+- Clones spawn real `dragonminez:saga_cell_jr` entities; retest with two clones
+  in a busy fight.
+- `bioClonesAttackPlayers` remains `true`; set it to `false` if PvP harassment is
+  unwanted.
+- Bio's borrowed effects are coupled to §29–33; if those racials change again,
+  revisit `effectMultiplier`.
+- `race_balance.json` persists; `bioandroidrevamp.json` self-rewrites on load.
+  Both need a full restart.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/race_balance.json`,
+`DMZ-Rebalance/config/dmzrevamp/racials/bioandroidrevamp.json`, and this file.
+
+Retest: reset racial progress if needed, then record (1) clone count/uptime and
+clone damage in a normal fight, (2) time-to-kill with and without clones, (3)
+adaptation bonus at ~50 % and ~10 % HP, (4) perfection growth per hour if
+testable, (5) boss survivability with the 0.70x regen. If clones are too strong,
+drop max to 1 or health/damage share to 0.10/0.03; if Bio still feels weak, raise
+`effectMultiplier` to 0.35.
+
+---
+
+## 36. God ritual — cost and bonus
+
+Files:
+
+- `config/dragonminez/general-server.json` → `superSaiyanGodRitual`
+- `config/dragonminez/races/saiyan/forms/godritual.json`
+
+Problem: the ritual copies the player's best unlocked form and adds `powerBonus`
+30 % of the excess, but its cost was the static `energyDrain 0.16`. At the 42k
+per-stat ceiling (full mastery, best form ~34.1×) that is ~44.1× for ~112 ki/s,
+against Blue's 26.3× for ~1,400 ki/s — stronger than the top form for ~8 % of its
+drain, so the ritual replaced the form it copies. The form's own
+`maxStatsMultiplier 1.5` and `maxCostMultiplier 0.75` were dead: the ritual has
+`maxMastery 0`, and `getGodRitualMultiplier` uses the *referenced* form's mastery.
+
+Changed (`general-server.json` → `superSaiyanGodRitual`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `powerBonus` | 0.3 | **0.15** |
+| `mutantPowerBonus` | 0.45 | **0.25** |
+
+Changed (`godritual.json` → `forms.supersaiyangodritual`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `energyDrain` | 0.16 | **1.2** |
+| `maxCostMultiplier` | 0.75 | **1.0** |
+| `maxStatsMultiplier` | 1.5 | **1.0** |
+| `incompatibleWith` | `[""]` | **`[]`** |
+
+The last three are dead-key/cleanup changes; only `energyDrain` and `powerBonus`
+change behavior. Duration 5 min, cooldown 30 min, 5 donors and the recipient
+form gate are unchanged.
+
+At 42k/stat and full mastery (Saiyan Warrior, L4-best 34.1×):
+
+| | Old | New |
+|---|---:|---:|
+| Ritual multiplier | 44.1× | **39.1×** |
+| Over best form | +29 % | **+14.5 %** |
+| Ki upkeep | ~112/s | **~837/s** |
+| Net vs ~579/s regen | +467/s (free) | **−258/s (~5.8 min)** |
+
+So the ritual still exceeds the copied form, but by ~15 % instead of ~30 %, and
+the 5-minute duration is paid for. At ~10k stats it lasts ~4–5 min; at ~1k it
+ends early, which is the intended “ki is the limiter” behaviour.
+
+Side effects:
+
+- Mutants get the same proportional change via `mutantPowerBonus`.
+- The ritual is still a main form (`formStackable = false`); a stack form
+  (Kaioken/UI) can still be active and multiply it. Coordinate with the pending
+  stack-form pass.
+- `general-server.json` and `dragonminez/` forms are not self-rewriting; edits
+  persist across restarts.
+
+Synced: `DMZ-Rebalance/config/dragonminez/general-server.json`,
+`DMZ-Rebalance/config/dragonminez/races/saiyan/forms/godritual.json` (new file),
+and this file.
+
+Retest: with 5 donors, trigger the ritual at 42k/stat and a full ki pool. Record
+(1) actual duration before it drops, (2) ki/s drain on the HUD, (3) damage and
+damage taken vs Blue on the same target, (4) one low-level run (~10k stats) to
+confirm it is not unusable early. If it feels too weak, raise `powerBonus` to
+0.2; if it ends too early, lower `energyDrain` to 1.0.
+
+---
+
 ## Validation
 
 ```bash
