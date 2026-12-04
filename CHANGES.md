@@ -114,6 +114,38 @@ The instance currently has `dmzgroundflight-1.0.0.jar` installed.
 
 ---
 
+## 6. Flight mode control — combat.json
+
+File: `config/dragonminez/combat.json`
+
+- `combatFlyAutoSwitchOnDamage`: **true → false**
+- `combatFlyLockSeconds`: **8 → 1**
+
+Damaging or being damaged while flying no longer forces Combat mode, and the
+`CombatFlyLock` that blocks switching back to Search lasts 1 s instead of 8 s.
+This is field 1 of `CombatEvent.maybeForceCombatFly()` and the
+`hasCooldown("CombatFlyLock")` gate in `FlightModeC2S`. Tuning note: this removes
+the old automatic anti-kite switch; the player now chooses Search vs Combat with
+Alt+F, the radial menu, or the new Sprint double-tap.
+
+---
+
+## 7. DMZ Flight Mode Swap
+
+Source: `mods/dmzflightmodeswap/` (client-only Forge 1.20.1 addon, v1.0.0, no mixins)
+
+Double-tap Sprint (currently Left Shift) while the Fly skill is active to swap
+between Search and Combat flight mode. It sends DragonMineZ's own
+`FlightModeC2S(target)` packet, so the server still validates the switch. Gated to
+an active Fly skill, so it cannot start flight from the ground or charge ki.
+
+No config keys. Depends on `dragonminez [2.2.1,2.3.0)`.
+
+Built jar: `build/libs/dmzflightmodeswap-1.0.0.jar`.
+The instance currently has `dmzflightmodeswap-1.0.0.jar` installed.
+
+---
+
 ## Validation
 
 ```bash
