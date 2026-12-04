@@ -949,6 +949,114 @@ punching bag, and that the quest kill count is not inflated.
 
 ---
 
+## 26. Prestige — New Game+ (config-only)
+
+File: `config/dmzrevamp/LevelingRevamp.json` → `Prestige`
+
+| Key | Old | New |
+|---|---:|---:|
+| `statPercentageConvertOnPrestige` | 0.25 | **0.50** |
+| `keepFormsOnPrestige` | false | **true** |
+| `storyDifficultyIncreasePerPrestige` | 0.50 | **0.10** |
+| `TPBonusPerPrestige` | 1.00 | **0.50** |
+| `masteryBonusPerPrestige` | 1.00 | **0.50** |
+| `scaleBonusPerPrestige` | 0.10 | **0.00** |
+| `storyRewardBonusPerPrestige` | 0.25 | 0.25 (unchanged) |
+| `bonusesLostOnPrestige` | true | true (unchanged) |
+| `resetQuestsOnPrestige` | true | true (unchanged) |
+
+Why:
+
+- **Retention.** The stat economy is superlinear (`requiredXp = 70 + 2·stat +
+  stat^1.44`, stat purchase ~`total^0.7`). Starting from 25% of the cap saves only
+  ~8.5% of the TP needed to refill; 50% saves ~29.5%. The old 25% was almost
+  cosmetic, while the form wipe was the real reset.
+- **Forms kept.** `clearForms` was zeroing every form/stack skill level and all
+  mastery, i.e. the main power scalar. With `keepFormsOnPrestige = true` the loop
+  becomes a stat/quest reset instead of a full form rebuild. `keepSkillsOnPrestige`
+  was already true for non-form skills.
+- **Difficulty.** `storyDifficultyIncreasePerPrestige = 0.5` plus the fixed 35k cap
+  creates a wall: the player's maximum power never rises. At 5 prestiges the old
+  value made the story ×3.5; 0.10 makes it ×1.5, a fair replay instead of a brick.
+- **Economy.** TP and mastery gains are +50%/prestige instead of +100%. This still
+  makes each cycle ~1.5–3.5× faster than the first run without making the economy
+  trivial. Story rewards keep +25%/prestige and are also multiplied by the TP
+  bonus (`TPSRewardPrestigeMixin`), so actual TPS rewards scale faster than the
+  story-difficulty multiplier.
+- **Dead knob.** `scaleBonusPerPrestige` was only read by `FusionRevampLogic` and
+  the character-screen tooltip; it never affected normal stats. Set to 0 so the
+  tooltip shows ×1.0 instead of advertising a bonus that only applied to fusion.
+
+Expected loop at 50% retention and forms kept (TP refill excludes the form re-buy
+because forms are retained):
+
+| Count | Stats kept | Story difficulty | Approx. TP refill vs first run |
+|---:|---:|---:|---:|
+| 0 | — | ×1.00 | 1.00 |
+| 1 | 50% | ×1.10 | ~0.47 |
+| 2 | 50% | ×1.20 | ~0.35 |
+| 3 | 50% | ×1.30 | ~0.28 |
+| 5 | 50% | ×1.50 | ~0.20 |
+
+Notes:
+
+- `bonusesLostOnPrestige = true` is unchanged because `PrestigeService` resets
+  Zenkai, absorption and assimilation unconditionally; setting it false would not
+  preserve them without a code change.
+- Players who already prestiged under the old rules have already lost their form
+  levels and mastery; they will need one rebuild, but future prestiges keep them.
+- `LevelingRevamp.json` is self-rewriting on load; expect the file to come back
+  re-serialized. Re-read the keys after a restart before concluding an edit failed.
+
+Retest: use `/dmzrevamp prestige set <player> 0/1/3/5`, then prestige normally
+once. Confirm stats retained = 50%, forms and mastery kept, quests reset, the
+prestige saga is replayable at the new difficulty, and TP/mastery gains match
+×1.5 at count 1. Full game restart required; `/reload` is not enough.
+
+---
+
+## 27. Per-stat ceiling — maxAttribute 42k
+
+File: `config/dmzrevamp/LevelingRevamp.json`
+
+- `levelsAndAttributes.maxAttribute`: **-1 → 42000**
+
+`maxLevel` stays 35,000 and `levelUpPerPoints` stays 6, so the total assignable
+budget is unchanged (~210,000 plus race/class base). `-1` meant “no per-stat
+cap”: the only limit was the total, so a 4-stat build could put 52,500 in each
+useful stat, which is ~50% above the 35k table that §14/§22/§23/§24 were tuned
+on.
+
+42,000 is the natural five-stat ceiling: `5 × 42,000 = 210,000` fills the budget.
+It allows one dump stat (PWR for melee, STR for ki; ENE/VIT/RES/SKP cannot be
+dumped without losing form sustain, HP, defense or movement) while preventing
+4/3/2-stat concentration. A five-stat build is ~+20% versus the 35k table, which
+is inside the retest tolerance. Use `35000` instead if zero drift is required.
+
+Cap enforcement (verified in source): Overhaul’s `getMaxAllowedIncreaseForStat`
+mixin uses `PrestigeSystem.effectiveMaximumAttribute`, so the cap applies to TP
+purchases, capsules, `/dmzstats add|set` increases, Dynamic Growth
+(`DynamicGrowthService.processLevelUps` checks `canIncrease`), and quest/prestige
+pending points when spent. `/dmzstats set` can still lower a stat directly.
+
+Migration: the cap is prospective, not retroactive. Existing characters keep
+stats above it. To bring a test character under the cap, use
+`/dmzstats set <stat> 42000` for each over-cap stat (the decrease is applied
+directly; the overflow is deleted), then `/dmzpoints add` if you want to refund
+the lost points, or start a fresh character / `/dmzstats reset @s 25 true`.
+A server-wide automatic clamp would need a small login addon.
+
+Retest: open the character screen, buy/grow a stat to 42k and confirm it stops;
+confirm Dynamic Growth discards XP at the cap; run one equal-power quest fight
+and one world boss solo with a five-stat build (dump PWR or STR) and compare
+hits-to-kill / hits-to-die with §14/§22. If TTK is >20% faster than the table,
+drop to 35k.
+
+Note: `LevelingRevamp.json` is self-rewriting on load; re-read `maxAttribute`
+after a restart. Full game restart required.
+
+---
+
 ## Validation
 
 ```bash

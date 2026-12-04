@@ -2,21 +2,21 @@
   "levelsAndAttributes": {
     "enabled": true,
     "maxLevel": 35000,
-    "maxAttribute": -1,
+    "maxAttribute": 42000,
     "levelUpPerPoints": 6,
     "customHexStatCurve": true
   },
   "Prestige": {
     "enabled": true,
-    "scaleBonusPerPrestige": 0.1,
-    "TPBonusPerPrestige": 1.0,
-    "masteryBonusPerPrestige": 1.0,
+    "scaleBonusPerPrestige": 0.0,
+    "TPBonusPerPrestige": 0.5,
+    "masteryBonusPerPrestige": 0.5,
     "storyRewardBonusPerPrestige": 0.25,
-    "storyDifficultyIncreasePerPrestige": 0.5,
+    "storyDifficultyIncreasePerPrestige": 0.1,
     "keepSkillsOnPrestige": true,
-    "keepFormsOnPrestige": false,
+    "keepFormsOnPrestige": true,
     "bonusesLostOnPrestige": true,
-    "statPercentageConvertOnPrestige": 0.25,
+    "statPercentageConvertOnPrestige": 0.5,
     "resetQuestsOnPrestige": true
   }
 }
