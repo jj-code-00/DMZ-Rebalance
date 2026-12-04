@@ -1,12 +1,15 @@
 # Current balance changes
 
 Snapshot of the live config state in `DMZ Horizons/minecraft/config/` as of
-2026-12-03. Values below are the files copied into `config/` in this repository.
+2026-12-04. Values below are the files copied into `config/` in this repository.
 
 The earlier `dmz-balance-changes-20261203.zip` described a ×7 HP pass
 (`custom_BP` weight `0.035714`). The live files have since moved to **×3.5 HP with
 flattened `*_scaling_max` curves** and `custom_BP` weight `0.07142857`; this document
 reflects the live state, not the zip.
+
+Sections 8-9 add the `dmzki` cooldown/custom-damage addon and the ki attack
+damage/cast-time table.
 
 ---
 
