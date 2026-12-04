@@ -1,0 +1,42 @@
+{
+  "baseStats": {
+    "STR": 3,
+    "SKP": 3,
+    "RES": 3,
+    "VIT": 3,
+    "PWR": 3,
+    "ENE": 3
+  },
+  "statScaling": {
+    "STR_scaling": 0.6875,
+    "SKP_scaling": 0.65,
+    "STM_scaling": 0.9,
+    "DEF_scaling": 0.39,
+    "DEF_scaling_max": 0.39,
+    "VIT_scaling": 4.025,
+    "VIT_scaling_max": 4.025,
+    "PWR_scaling": 0.8125,
+    "ENE_scaling": 1.25
+  },
+  "baseHp5": 0,
+  "hp5VitScaling": 0,
+  "baseEp5": 0.0,
+  "ep5EneScaling": 0.0,
+  "baseSp5": 0.0,
+  "sp5StmScaling": 0.0,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "PassiveType": 4,
+      "Type": 6,
+      "Value": 0.25,
+      "Custom Passive": true
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Potentialist",
+  "displayColor": "#FF5555",
+  "exclusiveRaces": []
+}

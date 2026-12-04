@@ -1,0 +1,40 @@
+{
+  "baseStats": {
+    "STR": 5,
+    "SKP": 1,
+    "RES": 3,
+    "VIT": 1,
+    "PWR": 1,
+    "ENE": 1
+  },
+  "statScaling": {
+    "STR_scaling": 1.0625,
+    "SKP_scaling": 0.6,
+    "STM_scaling": 1.2,
+    "DEF_scaling": 0.5525,
+    "DEF_scaling_max": 0.5525,
+    "VIT_scaling": 4.55,
+    "VIT_scaling_max": 4.55,
+    "PWR_scaling": 0.9375,
+    "ENE_scaling": 1.55
+  },
+  "baseHp5": 2.275,
+  "hp5VitScaling": 0.0875,
+  "baseEp5": -1.55,
+  "ep5EneScaling": -0.035,
+  "baseSp5": -2.45,
+  "sp5StmScaling": -0.015,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "lifestealPct": 0.15,
+      "redirectPct": 0.15
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Paladin",
+  "displayColor": "#FFFF55",
+  "exclusiveRaces": []
+}

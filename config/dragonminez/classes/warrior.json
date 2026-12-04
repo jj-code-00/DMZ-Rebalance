@@ -1,0 +1,42 @@
+{
+  "baseStats": {
+    "STR": 6,
+    "SKP": 3,
+    "RES": 2,
+    "VIT": 1,
+    "PWR": 1,
+    "ENE": 0
+  },
+  "statScaling": {
+    "STR_scaling": 1.0625,
+    "SKP_scaling": 0.7,
+    "STM_scaling": 0.9,
+    "DEF_scaling": 0.325,
+    "DEF_scaling_max": 0.325,
+    "VIT_scaling": 4.025,
+    "VIT_scaling_max": 4.025,
+    "PWR_scaling": 0.5625,
+    "ENE_scaling": 1.15
+  },
+  "baseHp5": 1.4,
+  "hp5VitScaling": 0.0525,
+  "baseEp5": -1.55,
+  "ep5EneScaling": -0.035,
+  "baseSp5": 1.55,
+  "sp5StmScaling": 0.025,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "defensePenetrationPerStack": 0.01,
+      "maxStacks": 10.0,
+      "staminaRegenPerStack": 0.05,
+      "stackDurationTicks": 100.0
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Warrior",
+  "displayColor": "#FF5555",
+  "exclusiveRaces": []
+}

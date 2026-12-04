@@ -1,0 +1,42 @@
+{
+  "baseStats": {
+    "STR": 1,
+    "SKP": 6,
+    "RES": 0,
+    "VIT": 0,
+    "PWR": 3,
+    "ENE": 2
+  },
+  "statScaling": {
+    "STR_scaling": 0.8125,
+    "SKP_scaling": 0.9,
+    "STM_scaling": 1.1,
+    "DEF_scaling": 0.325,
+    "DEF_scaling_max": 0.325,
+    "VIT_scaling": 4.025,
+    "VIT_scaling_max": 4.025,
+    "PWR_scaling": 0.8125,
+    "ENE_scaling": 1.55
+  },
+  "baseHp5": 0.35,
+  "hp5VitScaling": -0.0175,
+  "baseEp5": -1.25,
+  "ep5EneScaling": -0.03,
+  "baseSp5": 2.5,
+  "sp5StmScaling": 0.025,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "meleeDamageSpeedSharePerStack": 0.025,
+      "maxStacks": 10.0,
+      "stackDurationTicks": 100.0,
+      "speedBonusPerStack": 0.01
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Speedster",
+  "displayColor": "#00AAAA",
+  "exclusiveRaces": []
+}

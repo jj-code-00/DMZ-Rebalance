@@ -28,7 +28,8 @@ Changed keys:
 - `classes.race.statScaling.DEF_scaling_max` — flattened to equal `DEF_scaling`
   (previously 2× `DEF_scaling`)
 
-`DEF_scaling` itself is unchanged.
+`DEF_scaling` was unchanged by the health pass; §12 later multiplies it (and
+`DEF_scaling_max`) by 0.65.
 
 | Race | baseHp5 | hp5VitScaling | VIT_scaling | VIT_scaling_max | DEF_scaling_max |
 |---|---|---|---|---|---|
@@ -298,6 +299,75 @@ comparable, but absolute BP numbers drop. The drop is proportionally larger on
 mobs, where health was a big share of weighted `totalStats`. Mob BP also feeds
 ki-sense display, Speed Dodge, strike clashes and Noea NPC stat scaling, so those
 should be retested.
+
+---
+
+## 12. Base combat ratio — STR/PWR up, DEF down
+
+Files:
+
+- `config/dragonminez/races/<race>/stats.json` (all 7 races)
+- `config/dragonminez/classes/<class>.json` (all 12 classes; added to this repo
+  in this pass)
+
+Changed keys in every file:
+
+- `statScaling.STR_scaling` — × **1.25**
+- `statScaling.PWR_scaling` — × **1.25**
+- `statScaling.DEF_scaling` — × **0.65**
+- `statScaling.DEF_scaling_max` — set equal to the new `DEF_scaling` (keeps the
+  flattened/linear curve)
+
+Race layer:
+
+| Race | STR_scaling | PWR_scaling | DEF_scaling = DEF_scaling_max |
+|---|---:|---:|---:|
+| Saiyan | 0.65 → **0.8125** | 0.6 → **0.75** | 0.6 → **0.39** |
+| Namekian | 0.7 → **0.875** | 0.5 → **0.625** | 0.9 → **0.585** |
+| Human | 0.5 → **0.625** | 0.75 → **0.9375** | 0.5 → **0.325** |
+| Majin | 0.65 → **0.8125** | 0.6 → **0.75** | 0.9 → **0.585** |
+| Glind | 0.35 → **0.4375** | 0.95 → **1.1875** | 0.55 → **0.3575** |
+| Bio Android | 0.65 → **0.8125** | 0.75 → **0.9375** | 0.7 → **0.455** |
+| Frost Demon | 0.2 → **0.25** | 0.95 → **1.1875** | 0.55 → **0.3575** |
+
+Class layer:
+
+| Class | STR_scaling | PWR_scaling | DEF_scaling = DEF_scaling_max |
+|---|---:|---:|---:|
+| Berserker | 0.85 → **1.0625** | 0.3 → **0.375** | 0.7 → **0.455** |
+| Cleric | 0.3 → **0.375** | 0.9 → **1.125** | 0.6 → **0.39** |
+| Duelist | 0.65 → **0.8125** | 0.75 → **0.9375** | 0.6 → **0.39** |
+| Ki Assassin | 0.15 → **0.1875** | 0.95 → **1.1875** | 0.4 → **0.26** |
+| Martial Artist | 0.85 → **1.0625** | 0.95 → **1.1875** | 0.7 → **0.455** |
+| Paladin | 0.85 → **1.0625** | 0.75 → **0.9375** | 0.85 → **0.5525** |
+| Potentialist | 0.55 → **0.6875** | 0.65 → **0.8125** | 0.6 → **0.39** |
+| Speedster | 0.65 → **0.8125** | 0.65 → **0.8125** | 0.5 → **0.325** |
+| Spiritualist | 0.3 → **0.375** | 0.95 → **1.1875** | 0.55 → **0.3575** |
+| Tank | 0.65 → **0.8125** | 0.6 → **0.75** | 0.9 → **0.585** |
+| Unversed | 0.85 → **1.0625** | 0.875 → **1.09375** | 0.2 → **0.13** |
+| Warrior | 0.85 → **1.0625** | 0.45 → **0.5625** | 0.5 → **0.325** |
+
+Reason: at matched BP the absolute flat-defense layer absorbed roughly 70% of every
+hit on both sides (`flat = min(defense, incoming × 0.8)`), and the log curve plus
+adaptive layer removed another ~30% of the remainder. Base-vs-base fights therefore
+ran ~18–21 hits each way. Raising STR/PWR and lowering DEF changes the
+damage-to-defense ratio while keeping flat negation intact: an over-defended target
+can still reduce a hit to zero, it just needs more RES to do so. Big form hits still
+bypass the flat layer, so transformations keep their one-shot feel.
+
+Predicted at the Raditz test (Saiyan Warrior, ~167 per stat):
+
+| Direction | Before | After |
+|---|---:|---:|
+| you → Raditz | ~65/hit, ~18 hits | ~110/hit, ~10 hits |
+| Raditz → you | ~57/hit, ~21 hits | ~106/hit, ~12 hits |
+| SSJ1 → Raditz | ~990/hit | ~1,306/hit (still one-shots 1,140 HP) |
+
+Side effects: the player takes ~1.8× more damage from non-player sources;
+player BP rises by roughly 15% before §11's HP-weight removal is considered;
+forms are slightly more offense-heavy because their DEF multiplier now applies to
+the lower base. `SKP_scaling`, `VIT_scaling`, `ENE_scaling` and `STM_scaling` are
+unchanged.
 
 ---
 

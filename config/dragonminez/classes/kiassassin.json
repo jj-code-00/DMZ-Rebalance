@@ -1,0 +1,42 @@
+{
+  "baseStats": {
+    "STR": 0,
+    "SKP": 4,
+    "RES": 0,
+    "VIT": 0,
+    "PWR": 6,
+    "ENE": 4
+  },
+  "statScaling": {
+    "STR_scaling": 0.1875,
+    "SKP_scaling": 0.75,
+    "STM_scaling": 0.85,
+    "DEF_scaling": 0.26,
+    "DEF_scaling_max": 0.26,
+    "VIT_scaling": 3.675,
+    "VIT_scaling_max": 3.675,
+    "PWR_scaling": 1.1875,
+    "ENE_scaling": 1.85
+  },
+  "baseHp5": -2.1,
+  "hp5VitScaling": -0.07,
+  "baseEp5": 2.0,
+  "ep5EneScaling": 0.04,
+  "baseSp5": -4.0,
+  "sp5StmScaling": -0.05,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "noEffectCastTimeReduction": 0.5,
+      "effectCastTimeReduction": 0.2,
+      "noEffectSpeedIncrease": 0.5,
+      "effectSpeedIncrease": 0.2
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Ki Assassin",
+  "displayColor": "#AA00AA",
+  "exclusiveRaces": []
+}

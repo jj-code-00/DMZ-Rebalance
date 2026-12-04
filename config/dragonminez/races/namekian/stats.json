@@ -11,14 +11,14 @@
         "ENE": 2
       },
       "statScaling": {
-        "STR_scaling": 0.7,
+        "STR_scaling": 0.875,
         "SKP_scaling": 0.45,
         "STM_scaling": 1.2,
-        "DEF_scaling": 0.9,
-        "DEF_scaling_max": 0.9,
+        "DEF_scaling": 0.585,
+        "DEF_scaling_max": 0.585,
         "VIT_scaling": 5.25,
         "VIT_scaling_max": 5.25,
-        "PWR_scaling": 0.5,
+        "PWR_scaling": 0.625,
         "ENE_scaling": 1.4
       },
       "baseHp5": 5.6,

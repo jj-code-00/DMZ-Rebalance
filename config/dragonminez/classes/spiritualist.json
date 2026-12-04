@@ -1,0 +1,42 @@
+{
+  "baseStats": {
+    "STR": 0,
+    "SKP": 2,
+    "RES": 1,
+    "VIT": 0,
+    "PWR": 6,
+    "ENE": 3
+  },
+  "statScaling": {
+    "STR_scaling": 0.375,
+    "SKP_scaling": 0.65,
+    "STM_scaling": 0.75,
+    "DEF_scaling": 0.3575,
+    "DEF_scaling_max": 0.3575,
+    "VIT_scaling": 4.025,
+    "VIT_scaling_max": 4.025,
+    "PWR_scaling": 1.1875,
+    "ENE_scaling": 1.85
+  },
+  "baseHp5": -2.975,
+  "hp5VitScaling": -0.105,
+  "baseEp5": 2.45,
+  "ep5EneScaling": 0.085,
+  "baseSp5": -5.45,
+  "sp5StmScaling": -0.045,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "costReduction": 0.2,
+      "effectCooldownReduction": 0.15,
+      "cooldownReduction": 0.2,
+      "effectDurationBonus": 0.25
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Spiritualist",
+  "displayColor": "#55FFFF",
+  "exclusiveRaces": []
+}
