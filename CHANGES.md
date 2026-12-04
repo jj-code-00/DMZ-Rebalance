@@ -1057,6 +1057,104 @@ after a restart. Full game restart required.
 
 ---
 
+## 28. Strike attacks — base table + custom types
+
+Files:
+
+- `config/dragonminez/techniques.json` (`StrikeAttacks`)
+- `config/dmzrevamp/customStrikeAttacks.json`
+
+Problem: the config `damageMultiplier` was `1.0` on every strike, so it only
+passed through the hardcoded per-strike base in `PredefinedTechniques` (1.25-2.8,
+durations 15-201 ticks). That base is not monotonic in cooldown:
+`kaioken_attack` (1.75/180) and `wolf_fang` (1.25/140) out-DPS the long
+strikes, while `meteor_burst` (2.6/600) is ~43% below the median. The config
+layer never corrected it, and damage levels are additive (+0.075/level) and
+were effectively uncapped at 100 XP per level, so fast strikes drift further
+ahead over time.
+
+Rule applied to the predefined strikes at damage level 0:
+
+```
+index_target(cd) = 0.0075 * (1 + 0.10 * clamp((cd - 200) / 400, 0, 1))
+target_damage    = index_target(cd) * cd
+cfg              = target_damage / hardcoded_base
+```
+
+`meteor_burst` cooldown: **600 -> 420** ticks. At 600 the target damage (and
+therefore ki cost) would be ~56k, about 75% of a 35k player's ki pool; at 420
+it is ~38k (~51%). All 25 strikes also get `xpCostMultiplier`: **1.0 -> 3.0**
+(cost becomes `300 + 200 * totalLevels`; level 20 costs 4,300 XP instead of
+100).
+
+Resulting table (L0 = damage level 0; `cfg` is the config multiplier on top
+of the hardcoded base):
+
+| Strike | CD | Hardcoded base | cfg | L0 damage | L0 index |
+|---|---:|---:|---:|---:|---:|
+| `wolf_fang` | 140 | 1.25 | 0.84 | 1.05 | 0.00750 |
+| `deadly_dance` | 160 | 1.25 | 0.96 | 1.20 | 0.00750 |
+| `meteor` | 160 | 1.25 | 0.96 | 1.20 | 0.00750 |
+| `kaioken_attack` | 180 | 1.75 | 0.77 | 1.35 | 0.00749 |
+| `oozaru_slam` | 180 | 1.50 | 0.90 | 1.35 | 0.00750 |
+| `deadly_dance_vegetto` | 200 | 1.50 | 1.00 | 1.50 | 0.00750 |
+| `grab` | 210 | 1.60 | 1.00 | 1.60 | 0.00762 |
+| `blue_hurricane` | 260 | 1.75 | 1.13 | 1.98 | 0.00761 |
+| `gum_punch` | 260 | 1.50 | 1.32 | 1.98 | 0.00762 |
+| `oozaru_fist` | 280 | 2.25 | 0.95 | 2.14 | 0.00763 |
+| `combo_meteor` | 290 | 2.20 | 1.00 | 2.20 | 0.00759 |
+| `super_god_fist` | 300 | 2.00 | 1.15 | 2.30 | 0.00767 |
+| `death_chaser` | 320 | 2.40 | 1.03 | 2.47 | 0.00773 |
+| `dragon_fist` | 320 | 2.50 | 1.00 | 2.50 | 0.00781 |
+| `mystic_ball` | 320 | 2.40 | 1.03 | 2.47 | 0.00773 |
+| `shining_sword_attack` | 320 | 2.40 | 1.03 | 2.47 | 0.00773 |
+| `perfect_rush` | 330 | 2.50 | 1.00 | 2.50 | 0.00758 |
+| `spirit_breaking_cannon` | 330 | 2.20 | 1.16 | 2.55 | 0.00773 |
+| `dimensional_punch` | 340 | 2.40 | 1.10 | 2.64 | 0.00776 |
+| `beam_sword_slash` | 350 | 2.60 | 1.05 | 2.73 | 0.00780 |
+| `spirit_breaker` | 370 | 2.80 | 1.03 | 2.88 | 0.00779 |
+| `android_combo` | 380 | 2.40 | 1.24 | 2.98 | 0.00783 |
+| `dimensional_sword_attack` | 380 | 2.60 | 1.15 | 2.99 | 0.00787 |
+| `darkness_eye_beam` | 410 | 2.60 | 1.24 | 3.22 | 0.00786 |
+| `meteor_burst` | 420 | 2.60 | 1.28 | 3.33 | 0.00792 |
+
+Custom strike types (`dmzrevamp/customStrikeAttacks.json`):
+
+| Type | New damage | New CD | Old damage / CD |
+|---|---:|---:|---|
+| `fast_punch` | 0.9 | 160 | 1.0 / 240 |
+| `basic` | 1.0 | 200 | 1.0 / 240 |
+| `air` | 1.1 | 220 | 1.0 / 240 |
+| `charge` | 1.3 | 260 | 1.0 / 240 |
+| `strong_punch` | 1.5 | 300 | 1.0 / 240 |
+| `rush` | 1.7 | 360 | 1.0 / 240 |
+| `meteor_combination` | 2.0 | 420 | 1.0 / 240 |
+| `android_absorption` | 1.0 | 1200 | 1.0 / 1200 |
+
+All eight also get `xpCostMultiplier`: **1.0 -> 3.0**.
+
+Notes:
+
+- The result is deliberately a ~5% band at level 0 (`0.00749-0.00792` damage
+  per tick), with a small premium for long cooldowns, not a flat table.
+- Damage levels are still unbounded and additive. At level 20 the fast strikes
+  drift back ahead (`wolf_fang` 0.0165 vs `meteor_burst` 0.0125) because the
+  +0.075 per-level add is flat. A cap or a proportional add is the follow-up
+  (section 2 of the strike plan, not implemented here).
+- The client tooltip uses `getActualDamageMultiplier()` (adds up to +50% at
+  level 20) while the server damage path uses `getDamageMultiplier()` (no +50%),
+  so displayed damage is high by up to 50%.
+- Ki cost estimates above are at 35k STR. At the 42k per-stat ceiling they are
+  ~20% higher.
+
+Retest: at the same level/form/target, use `wolf_fang` (140), `super_god_fist`
+(300), `spirit_breaker` (370) and `meteor_burst` (420); record damage per cast,
+lock duration, cooldown, ki cost and 60-second DPS. Also test `kaioken_attack`
+and `gum_punch` as the biggest nerf/buff. If `meteor_burst` is still too
+expensive, lower only its `kiCostMultiplier` to 0.85.
+
+---
+
 ## Validation
 
 ```bash
