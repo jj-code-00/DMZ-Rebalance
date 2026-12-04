@@ -8,7 +8,7 @@ combatFlightTridimensional = false
 allowLockOnAndroid = true
 #Global multiplier applied to all Dragon Mine Z Strike Attack damage after replacing its Strike Damage base with Overhaul Melee Damage.
 #Range: 0.0 ~ 1000.0
-GlobalStrikeDamageMultiplier = 1.75
+GlobalStrikeDamageMultiplier = 1.15
 
 [revamp]
 	#Controls how Dragon Mine Z's helmetsThatKeepHair list is interpreted. WHITELIST keeps DMZ's default behavior. BLACKLIST makes listed helmets hide hair while all unlisted helmets keep hair.

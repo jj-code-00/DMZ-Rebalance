@@ -1611,6 +1611,9 @@ confirm it is not unusable early. If it feels too weak, raise `powerBonus` to
 
 ## 37. Racial outlier follow-up
 
+> Superseded by §42 for Majin: saga characters are absorbable again and the
+> flat cap now lives in the `dmzabsorbcap` addon.
+
 Follow-up audit after §29–35. Four outliers were tightened and one under-tuned
 race was nudged up.
 
@@ -1739,6 +1742,133 @@ Retest: character screen BP before/after; Underdog TP against an equal-power
 mob; ki-sense display and one Speed Dodge readout.
 
 Synced: `DMZ-Rebalance/config/dmzrevamp/custom_BP.json` and this file.
+
+---
+
+## 41. Strike vs ki — strike damage down, ki hit damage up (no cost change)
+
+Files:
+
+- `config/dmzrevamp-common.toml` → `GlobalStrikeDamageMultiplier`: **1.75 → 1.15**
+- `config/dragonminez/techniques.json` → `KiAttacks.<type>.damageMultiplier` × **1.4**
+
+`KiAttacks.<type>.kiCostMultiplier` is **unchanged at 1.0** on every type, and no
+strike ki cost was touched. This pass is damage-only.
+
+| Ki type | Old dmg | New dmg |
+|---|---:|---:|
+| small_ball / laser | 1.0 | **1.4** |
+| disk / shield | 1.2 | **1.68** |
+| barrage / medium_ball / beam | 1.4 | **1.96** |
+| wave | 1.6 | **2.24** |
+| area | 1.8 | **2.52** |
+| giant_ball | 2.2 | **3.08** |
+| explosion | 2.6 | **3.64** |
+
+Problem: at 35k Saiyan Warrior (melee 65,625, ki 45,938, max ki 75,250,
+regen 482/s), strike specials were ~17–18k DPS and free, while a full-charge
+kamehameha was 147k for ~37k ki — two casts per pool, ~76 s per cast, ~1.9k
+sustained. Strike was ~2× per hit and ~9× sustained.
+
+After:
+
+- `perfect_rush` (330t): 287k → **189k**; ~17.4k → **11.4k DPS**.
+- `meteor_burst` (420t): 382k → **251k**; ~18.2k → **12.0k DPS**.
+- kamehameha full charge: 147k → **206k**; cost unchanged at ~37k, so still
+  **two casts per pool** and ~**2.7k sustained**.
+- Per hit, ki is now ~1.09× `perfect_rush`; strike remains the sustained melee
+  option, ki is the harder-hitting, two-cast ranged/burst option.
+
+Tap caveat: waves/beams still fire on release, so a tap is ~10% damage. Hold to
+the cast bar for the numbers above. Small ball/laser are instant full-charge.
+
+Retest: same level/form/target, one `perfect_rush` and one `meteor_burst`, then
+full-charge kamehameha and giant ball; record damage per cast, casts per full ki
+pool and 60 s DPS. If ki still feels weak, the next damage-only step is ×1.6
+(no cost change); sustained parity would require a cost/regen change, which this
+pass deliberately does not do.
+
+Synced: `DMZ-Rebalance/config/dmzrevamp-common.toml`,
+`DMZ-Rebalance/config/dragonminez/techniques.json`, and this file.
+
+---
+
+## 42. Absorption — everything absorbable, flat bonus capped
+
+Supersedes §33 and §37 for Majin absorption.
+
+Problem: the §33 nerf made ordinary mob absorption weak, while the §37 broad
+saga block made the entire story roster unabsorbable. The real outlier is the
+flat term:
+
+    flat = min(snapshot, maxTotalStats) × ratio
+
+At the 35k cap a saga snapshot hits `maxTotalStats` (~210k), so even a modest
+ratio produced tens of thousands of flat STR/SKP/PWR. Blocking names was the
+wrong lever; capping the final flat is the right one.
+
+New addon: `mods/dmzabsorbcap/` (v1.0.0, common Forge 1.20.1 mixin addon)
+
+- Mixes into `com.example.alternatepassives.core.LoadoutManager.scaled(DDI)I`
+  at RETURN and clamps the returned flat bonus.
+- Config `config/dmzabsorbcap-common.toml`:
+  - `enabled` = true
+  - `maxFlatBonus` = **10000**
+- The percentage multiplier is bounded separately by `statCopyRatio`; the addon
+  does not touch mob/player/saga classification.
+- Built jar: `mods/dmzabsorbcap/build/libs/dmzabsorbcap-1.0.0.jar`; installed as
+  `minecraft/mods/dmzabsorbcap-1.0.0.jar`.
+
+Changed (`majinabsorption/settings.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `unabsorbableEntities` | had `dragonminez:saga_*`, `dmzsparking:saga_*`, Jiren, Hit, mini-Buu, mini-Janemba | **removed those six**; kept only the functional NPCs (shadow dummy, masters, quest NPCs, trader, ki_*, announcer) |
+| `statCopyRatio` | 0.30 | **0.10** |
+| `mobStatFactor` | 5.0 | **200.0** |
+| `cooldownSeconds` | 240 | **120** |
+| `reabsorbSameTargetSeconds` | 900 | **600** |
+
+Changed (`dragonminez/general-server.json`):
+
+| Key | Old | New |
+|---|---:|---:|
+| `racialSkills.majin.absorptionHealthRegen` | 0.20 | **0.25** |
+
+Effect at 35k stats, per active slot:
+
+| Target | Ratio / multiplier | Flat | Total |
+|---|---:|---:|---:|
+| 100-HP mob (factor 200) | 0.11 / ×1.11 | ~2.2k | **+18 %** |
+| 500-HP mob | 0.11 / ×1.11 | cap 10k | **+43 %** |
+| saga / best visual | ≤0.19 / ×1.19 | cap 10k | **~+53 %** |
+| dual slots, both maxed | — | 20k | **~+93 %** |
+
+Everything is absorbable again. No single slot exceeds the +50–60 % racial
+budget; dual-slot Majin can reach ~+90 %, which is the race’s endgame ceiling.
+If that is still too high, lower `maxFlatBonus` to 6000 (dual ~+65 %) or
+`statCopyRatio` to 0.08, both config-only.
+
+Notes:
+
+- The jar is a mixin addon; a full restart is required. If the mixin fails to
+  find `scaled`, the game will crash at load (`defaultRequire: 1`) rather than
+  silently disable — that is intentional, because AP is version-pinned 9.1.2.
+- `dmzabsorbcap` has no gameplay effect until AP applies an absorption; it only clamps
+  the flat return value.
+- `majinabsorption/*.json` still persists and is replaced on an AP version bump;
+  keep the repo copy.
+- If a specific saga boss still feels off, `saga_entities.json` `powerOverride`
+  remains available without blocking it again.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/settings.json`,
+`DMZ-Rebalance/config/dragonminez/general-server.json`,
+`DMZ-Rebalance/mods/dmzabsorbcap/`, and this file.
+
+Retest: fresh Majin or cleared absorption list. Confirm (1) an ordinary mob is
+absorbable and gives a useful but bounded bonus, (2) a saga boss is absorbable
+and caps around +53 %, (3) dual slots do not exceed ~+93 %, (4) the 25 % heal
+still works, (5) no crash from the addon.
 
 ---
 

@@ -297,7 +297,7 @@
       "enabled": true,
       "absorptionAmount": 3,
       "absorptionCooldownSeconds": 600,
-      "absorptionHealthRegen": 0.2,
+      "absorptionHealthRegen": 0.25,
       "absorptionStatCopy": 0.04,
       "absorptionBoosts": [
         "STR",
