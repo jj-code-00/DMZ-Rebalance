@@ -811,6 +811,36 @@ stats until reset/restart/kill.
 
 ---
 
+## 23. Defense / speed curve reference aligned to the 35k cap
+
+File: `config/dmzrevamp-common.toml` → `[combat]`
+
+- `statRefForDefenseAndCooldowCurves`: **500000.0 → 35000.0**
+
+The key is the stat value where the logarithmic defense/speed curve reaches 50% of its
+configured cap. It was still set for the old 1,000,000 level cap; with the cap at 35,000
+a maxed balanced stat only reached ~40% of the cap.
+
+At 35,000 the curve now reaches 50% of its cap. The same reference feeds player defense,
+mob defense, speed cooldown, cast time, ki attack speed and strike rush speed, so this is
+a two-sided change:
+
+| Stat | Old reduction | New reduction |
+|---|---:|---:|
+| Player DEF 10k | 30.9% | 38.7% |
+| Player DEF 35k | 35.1% | 44.0% |
+| Blue form DEF (~658k) | 44.9% | 56.4% |
+| Speed cooldown / attack speed at 35k | 29.9% | 37.5% |
+| Gomah DEF 310k | 42.4% | 53.2% |
+
+`vitCurveKnee` / `defCurveKnee` are left at 100,000: the VIT/DEF `*_scaling_max` curves are
+flattened to their base scaling, so the knees are inert.
+
+Retest: one equal-power fight (player damage taken and time-to-kill), a Blue-form fight,
+and one world boss. Watch for both sides becoming tankier at once.
+
+---
+
 ## Validation
 
 ```bash
