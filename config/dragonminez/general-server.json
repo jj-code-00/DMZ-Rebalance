@@ -394,7 +394,7 @@
     "strPracticeMultiplier": 1.0,
     "skpPracticeMultiplier": 1.0,
     "resPracticeMultiplier": 1.5,
-    "vitPracticeMultiplier": 0.5,
+    "vitPracticeMultiplier": 1.0,
     "pwrPracticeMultiplier": 1.0,
     "enePracticeMultiplier": 1.5,
     "staminaSpentXpRatio": 0.1,

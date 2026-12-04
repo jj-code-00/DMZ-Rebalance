@@ -1647,6 +1647,101 @@ with and without clones.
 
 ---
 
+## 38. Generations — remove age/generation combat stat multipliers
+
+File: `config/dmzgenerations/general.json`
+
+Changed keys:
+
+- `bonusPerGeneration`: 0.2 → **0.0**
+- `statMultChild`: 0.75 → **1.0**
+- `statMultTeen`: 0.85 → **1.0**
+- `statMultAdult`: 1.2 → **1.0**
+- `adultCritBonus`: 0.15 → **0.0**
+
+`dmzgenerations` applies `stageMultiplier` and `generationMultiplier` as `*`
+bonuses to all seven stats (`STR, SKP, DEF, STM, VIT, PWR, ENE`). Adult was
+×1.2 and generation 5 was ×1.8, so adult gen 5 was **×2.16** to HP, damage,
+ki and defense — multiplicative with forms and racials, and absent from the
+35k/42k tables. Normalizing makes those tables exact.
+
+Verified in `dmzgenerations-v1.1.0.jar`:
+
+- `generationMultiplier(gen) = 1 + (clamp(gen,1,5) − 1) × 0.2` → gen 5 = 1.8×
+- `stageMultiplier`: child 0.75, teen 0.85, young adult 1.0, adult 1.2, elder 1.0
+- `adultCritBonus` is additive to `CritChanceEvent` only in the ADULT stage
+- `AgeBonuses.applyAll` is not gated by `growthEffectsEnabled`
+
+`setMultiplier(1.0)` calls `removeBonus` for all seven stats, so existing
+`dmzgenerations_generation` / `dmzgenerations_stage` entries clear on the next
+`applyAll` (login, `/dmzgen reload`, age command or rebirth). Existing gen-5
+characters lose the old bonus on relog.
+
+Rebirth is now a progress/age reset with no combat-stat reward. If it needs a
+reward later, use a non-combat one (TP/mastery/story), not a stat multiplier.
+`htcAgingMultiplier` still changes perks/aches/visuals, but no longer combat
+stats.
+
+Non-stat age identity is unchanged: `trainGain*`, stage speed/regen perks,
+elder mentor/aches, visuals, gray hair and model scale.
+
+Retest: fresh child/teen/adult stats; Saiyan Warrior adult at 35k
+(65,625 melee / 257,250 HP); Raditz at ~167/stat (~10 hits to kill / ~12 to
+die); one world boss at 35k Blue; HTC adult → elder; one existing gen-5
+character relog.
+
+Synced: `DMZ-Rebalance/config/dmzgenerations/general.json` and this file.
+
+---
+
+## 39. VIT practice rate — match the damage stats
+
+File: `config/dragonminez/general-server.json` → `dynamicGrowth`
+
+- `vitPracticeMultiplier`: **0.5 → 1.0**
+
+VIT is trained by damage taken, food and gravity; RES/ENE are trained by
+stamina/ki spent. With VIT at 0.5 and RES/ENE at 1.5, the linked RES↔VIT pair
+grew ~1.125 RES / 0.625 VIT per mixed training action, so HP lagged the
+damage stats and the ×3.5 health tuning assumed a VIT level players would not
+naturally reach. Matching STR/SKP/PWR at 1.0 removes that lag while RES/ENE
+stay the defence/ki emphasis.
+
+Alternative if HP still lags at cap: `1.5` (symmetric with RES), but that lets
+VIT outgrow the damage stats.
+
+Retest: fresh character, train a mix of STR/RES/VIT and confirm VIT tracks
+STR/PWR; at 35k check HP is ~257k (Saiyan Warrior) and re-run one equal-power
+fight.
+
+Synced: `DMZ-Rebalance/config/dragonminez/general-server.json` and this file.
+
+---
+
+## 40. Strike damage removed from Battle Power
+
+File: `config/dmzrevamp/custom_BP.json` → `playerStats.strikeDamage`
+
+- `enabled`: **true → false** (weight left at `1.0`)
+
+Overhaul redirects strike-attack damage to Melee Damage
+(`StrikeAttackDamageUsesMeleeMixin`), so `getStrikeDamage()` no longer adds
+real DPS but was still weighted 1.0. At 35k Saiyan Warrior it is ~72k of a
+~209k weighted total; removing it drops player BP to ~36% of its previous
+value because the 2.425 exponent amplifies the ~35% weighted-stat cut. A
+disabled rule contributes exactly 0 (`CustomBattlePowerConfig.weightedValue`),
+matching the §11 HP treatment.
+
+Expected: player BP falls sharply. Underdog TP will trigger more readily, and
+ki-sense/dodge/clash BP ratios shift — retest those.
+
+Retest: character screen BP before/after; Underdog TP against an equal-power
+mob; ki-sense display and one Speed Dodge readout.
+
+Synced: `DMZ-Rebalance/config/dmzrevamp/custom_BP.json` and this file.
+
+---
+
 ## Validation
 
 ```bash
