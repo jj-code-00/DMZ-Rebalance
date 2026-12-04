@@ -21,7 +21,7 @@
   "baseHp5": 1.575,
   "hp5VitScaling": 0.0525,
   "baseEp5": -0.9,
-  "ep5EneScaling": -0.025,
+  "ep5EneScaling": 0.0105,
   "baseSp5": 1.65,
   "sp5StmScaling": 0.01,
   "tpCostMultiplier": 0.0,

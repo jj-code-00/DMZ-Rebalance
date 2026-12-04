@@ -371,6 +371,283 @@ unchanged.
 
 ---
 
+## 13. Forms — exact scalar, mastery, drains
+
+Files: `config/dragonminez/races/*/forms/*.json` and
+`config/dragonminez/forms/{friezabiodata,frostgodforms,piccolobiodata}.json`
+(main forms only; 36 files).
+
+Rule applied to every main form entry:
+
+```
+F = max(strMultiplier, skpMultiplier, pwrMultiplier, defMultiplier)
+vitMultiplier = F
+defMultiplier = F
+```
+
+Excluded: stack forms (`godkienhancement`, `kaioken`, `mimicry`, `overclock`,
+`ultimate`, `ultraego`, `ultrainstinct`), `godritual`, and the generated
+`majinabsorption` file.
+
+Mastery: `maxStatsMultiplier` by tier — <6×: **1.10**, 6–9.99×: **1.15**,
+10–19.99×: **1.20**, ≥20×: **1.25**.
+
+Drains: `energyDrain` replaced by a monotonic tier ladder:
+
+| F | energyDrain |
+|---:|---:|
+| ≤ 3.2 | 0.04 |
+| 3.2–4.5 | 0.06 |
+| 4.5–6.0 | 0.10 |
+| 6.0–8.5 | 0.20 |
+| 8.5–11.5 | 0.30 |
+| 11.5–15.6 | 0.45 |
+| 15.6–18.5 | 0.55 |
+| 18.5–21.5 | 0.65 |
+| 21.5–24.5 | 0.75 |
+| 24.5–27 | 0.90 |
+| 27–32 | 1.10 |
+
+Examples: SSJ1 VIT/DEF `1.0/5.7 → 5.7/5.7`, drain `0.041 → 0.10`, maxS `1.1`;
+Blue `1.0/20.44 → 21.03/21.03`, drain `0.646 → 0.65`, maxS `1.0 → 1.25`;
+Frost Metal Core `1.0/18.9, drain −0.1 → 23.1/23.1, drain 0.75`.
+
+Why: a form at F now has F× HP and F× DEF, matching a base character with F×
+stats (“the BP you hit with a form gives the survivability of base at that
+power”). The 80% flat-absorb cap means DEF above `0.8 × incoming / base_flatDef`
+is mostly wasted; at the 35k cap the threshold is ~**42.3×**
+(`0.8 × 1,323,067 / (0.715 × 35,000)`), above the top form’s 32.94×, so no shift
+is needed yet. If the cap is raised, shift the excess:
+`DEF = G*`, `VIT = F × (1 + 0.05 ln(F/G*))`.
+
+Sparking migration: changing `energyDrain` and `maxStatsMultiplier` changes two of
+the six profile fields, so every touched form is classified `EDITED` and will not
+be re-written on restart.
+
+Side effect: the form DEF multiplier still feeds `formMitigation.json`, which adds
+a post-mitigation divisor on top of the base-equivalent survivability. At Blue
+F=21.03 the divisor is ~2.0 at full mastery/ki; if forms feel too tanky in testing,
+the follow-up is to disable or reduce `formDivisorMulti` (0.05).
+
+---
+
+## 14. Level cap 35k + prestige loop
+
+File: `config/dmzrevamp/LevelingRevamp.json`
+
+- `levelsAndAttributes.maxLevel`: 1,000,000 → **35,000**
+- `Prestige.statPercentageConvertOnPrestige`: 0.7 → **0.25**
+- `Prestige.storyDifficultyIncreasePerPrestige`: 0.25 → **0.5**
+- `Prestige.storyRewardBonusPerPrestige`: 0.5 → **0.25**
+
+`levelUpPerPoints` stays 6, `maxAttribute` stays −1. Total assignable stats
+become **209,994** (~35k per stat balanced). The level-at-total-stats mapping is
+unchanged (`level ≈ total/6`), so quest level gates do not move; only the
+ceiling drops.
+
+Why: the authored content spans ~95k HP (Gomah story) through ~3.2M (Omega
+Shenron) to ~4.9M (Jiren FP / Broly LSSJ) and ~10M (Gogeta SSJ4 sparring). With
+the form scalar, a 35k/stat cap makes Blue the entry form for Jiren:
+
+| Form | HP | Melee | Hits to kill Jiren FP | Hits to die |
+|---|---:|---:|---:|---:|
+| Base | 257k | 66k | 777 | 0.3 |
+| SSJ1 | 1.47M | 374k | 136 | 2.2 |
+| God | 4.91M | 1.25M | 17 | 12 |
+| Blue | 5.41M | 1.38M | 14 | 14 |
+| Blue (full mastery) | 6.76M | 1.73M | 9 | 21 |
+
+(Jiren FP: 4,715,262 HP / 1,323,067 melee / 660,468 defense; no
+`formMitigation` divisor.)
+
+Prestige: keeping 25% of stats plus +100% TP and +100% mastery per prestige makes
+the next run faster, while story difficulty (+50%/prestige) now outpaces story
+rewards (+25%/prestige) so repeat runs do not get easier. Forms and quests still
+reset (`keepFormsOnPrestige=false`, `resetQuestsOnPrestige=true`).
+
+---
+
+## 15. Form drain redesign + class ki-regen compression
+
+Supersedes §13's drain ladder and `maxCostMultiplier`.
+
+### 15.1 Protect form edits
+
+`config/dmzsparking/common.toml`:
+- `[overhaul] applyFormProfile`: true → **false**
+
+The live forms were rewritten at 10:44 (VIT back to 1.0, drain 0.041). Turning
+migration off keeps the hand-edited forms sticky. §13's scalar/mastery was then
+re-applied to the live files.
+
+### 15.2 Class ki regen compressed
+
+Files: `config/dragonminez/classes/<class>.json` → `ep5EneScaling`
+
+| Class | Old | New |
+|---|---:|---:|
+| Berserker | −0.075 | −0.0395 |
+| Warrior | −0.035 | −0.0262 |
+| Tank | −0.015 | −0.0134 |
+| Paladin | −0.035 | −0.0160 |
+| Speedster | −0.030 | −0.0160 |
+| Duelist | −0.025 | +0.0105 |
+| Potentialist | 0.0 | −0.0118 |
+| Unversed | −0.015 | −0.0003 |
+| Ki Assassin | 0.040 | +0.0190 |
+| Spiritualist | 0.085 | +0.0233 |
+| Cleric | 0.125 | +0.0233 |
+| Martial Artist | 0.125 | +0.0006 |
+
+At 35k ENE the class break-even drain now spans ~0.60–1.24 instead of
+~0.20–3.07.
+
+### 15.3 Drains raised, mastery discount deepened
+
+Forms: `energyDrain` replaced by:
+
+| F | energyDrain |
+|---:|---:|
+| ≤ 3.2 | 0.9 |
+| 3.2–4.5 | 1.0 |
+| 4.5–6.0 | 1.2 |
+| 6.0–8.5 | 1.5 |
+| 8.5–11.5 | 1.7 |
+| 11.5–15.6 | 1.9 |
+| 15.6–18.5 | 2.1 |
+| 18.5–21.5 | 2.4 |
+| 21.5–24.5 | 2.6 |
+| 24.5–27 | 2.8 |
+| 27–32 | 3.0 |
+
+- `maxCostMultiplier`: 0.75/0.622 → **0.40** on all main forms
+- `config/dragonminez/combat.json → baselineFormDrain`: 80 → **20**
+
+Why: the flat `80 × drain` term made low-level forms drop in seconds once drains
+were raised. At 20 the upkeep is mostly `maxKi × drain × 0.0075`, so the drain is
+roughly a constant percentage of the pool at every level, and mastery (0.40) is
+the sustain lever.
+
+At 35k:
+
+| | Saiyan Warrior 0M / mastered | Martial Artist 0M / mastered |
+|---|---|---|
+| SSJ1 | −219 / +202 ki/s | −61 / +378 |
+| SSJ3 | −628 / +38 | −489 / +207 |
+| Blue | −920 / −79 | −794 / +85 |
+| Top | −1271 / −219 | −1160 / −61 |
+
+So early forms visibly drain before mastery; full mastery makes SSJ1–SSJ3
+comfortable, and Blue/top still require ki investment on martial classes.
+
+### 15.4 Re-applied form scalar
+
+The 36 main form files were re-written with §13's `F = max(str, skp, pwr, def)`;
+`vitMultiplier = defMultiplier = F`, `maxStatsMultiplier` 1.10–1.25, plus the new
+drain/maxCost values above. Stack forms and `godritual`/`majinabsorption` are
+untouched.
+
+---
+
+## 16. Early-form pacing — marginal Classic/Saiyan/Frieza forms
+
+Files:
+- `config/dragonminez/races/bioandroid/forms/bioevolution.json`
+- `config/dragonminez/races/frostdemon/forms/evolutionforms.json`
+- `config/dragonminez/races/glind/forms/superforms.json`
+- `config/dragonminez/races/human/forms/superforms.json`
+- `config/dragonminez/races/majin/forms/pureforms.json`
+
+Several races had a first/second form during Classic/Saiyan/Frieza that already
+matched a Saiyan tier arriving much later. Those forms were reduced to a marginal
+step; all four offensive multipliers were set to the target, and the derived
+VIT/DEF/drain/mastery follow the §13/§15 rules.
+
+| Saga | Race / form | Old | New |
+|---|---|---:|---:|
+| Classic 46 | Bio Android `semiperfect` | 5.7 | **2.0** |
+| Classic 46 | Frost Demon `second` | 3.2 | **2.0** |
+| Classic 46 | Glind `buffed` | 4.3 | **2.0** |
+| Classic 46 | Human `buffed` | 4.8 | **2.0** |
+| Classic 46 | Majin `evil` | 5.4/6.0 | **2.0** |
+| Saiyan 12 | Frost Demon `third` | 4.3 | **2.5** |
+| Saiyan 12 | Glind `outofcontrol` | 5.7 | **2.5** |
+| Saiyan 12 | Human `fullpower` | 6.5 | **2.5** |
+| Frieza 5 | Bio Android `perfect` | 7.7 | **3.5** |
+| Frieza 5 | Majin `super` | 7.3/8.1 | **3.5** |
+| Frieza 10 | Frost Demon `final` | 5.1/6.3 | **4.0** |
+| Frieza 10 | Glind `super` | 7.7 | **4.0** |
+| Frieza 10 | Human `overdrive` | 11.6 | **4.5** |
+
+The resulting curve is 2.0× (Classic) → 2.5× (Saiyan) → 3.5–4.5× (early
+Frieza) → 5.7× SSJ1 (Frieza 13) → 7.7× (Android) → 13.7× (Buu 1) → 18.4×
+(Buu 35). Late-game forms were already aligned and are untouched. Form prices were
+left unchanged; only power was retuned.
+
+---
+
+## 17. Majin Shape-Up — Classic-tier retune
+
+File: `config/dragonminez/races/majin/forms/shapeup.json`
+
+Shape-Up is a free Majin breakthrough at `classic_saga:46` (`shapeUpEarned`, not
+sold). It was still at 5.9× — equal to SSJ1 (Frieza 13) and 3× the retuned
+`evil` 2.0 at the same gate.
+
+Changed:
+
+- `strMultiplier` / `skpMultiplier` / `pwrMultiplier`: 5.08/5.9/5.25 → **2.0**
+- `defMultiplier`: 5.9 → **1.6**
+- `vitMultiplier`: 5.9 → **1.6**
+- `energyDrain`: 1.2 → **0.9**
+- `maxStatsMultiplier`: **1.10**
+- `maxCostMultiplier`: **0.40**
+
+Kept: `speedMultiplier 1.3`, `attackSpeed 1.2`, `staminaDrainMultiplier 1.15`,
+`stackDrainMultiplier 2.0`. That preserves the “quickest Majin form, light on
+defence” identity: same damage as the retuned `evil`, faster, and squishier.
+
+---
+
+## 18. Auto-grant retunes — Overclock and Legendaryforms
+
+### Overclock (Human Android)
+
+File: `config/dragonminez/forms/overclock.json`
+
+Earned automatically at `androidforms >= 1` and `superandroid` mastery 25, which
+Human reaches at Frieza 13. It was a 3.43/3.66/2.47 stack with **0 drain** — roughly
+an SSJ3-level jump before SSJ2.
+
+- `strMultiplier` / `skpMultiplier`: 3.43 → **2.0**
+- `pwrMultiplier`: 3.66 → **2.2**
+- `defMultiplier`: 2.4745 → **1.5**
+- `vitMultiplier`: **1.0** (stack form; no HP)
+- `energyDrain`: 0.0 → **0.9**
+- `maxStatsMultiplier`: **1.10**
+- `maxCostMultiplier`: **0.40**
+
+`stackOnMastery` stays 25. It remains an Android overdrive, but a marginal stack
+instead of a free tier jump.
+
+### Legendaryforms (Saiyan)
+
+File: `config/dragonminez/races/saiyan/forms/legendaryforms.json`
+
+Granted automatically by movies quests 30 / 34 / 40. Level 2 was above SSJ3 at a
+358k-HP boss; level 3 was above SSJ4 at Buu-tier content.
+
+| Form | Reward gate | Old | New | Drain / maxS |
+|---|---|---:|---:|---|
+| `ikari` | movies 30 | 7.7 | **6.5** | 1.5 / 1.15 |
+| `ssjhybrid` | movies 34 | 15.1 | **8.5** | 1.5 / 1.15 |
+| `ssjfullpower` | movies 40 | 21.0 | **14.0** | 1.9 / 1.20 |
+
+VIT/DEF follow `VIT = DEF = F`; `maxCostMultiplier` is 0.40. The later
+`ssjlegendary3` 23.59 and `ssjlegendary4` 27.3 (X-Factor/GT trials) are untouched.
+
+---
+
 ## Validation
 
 ```bash

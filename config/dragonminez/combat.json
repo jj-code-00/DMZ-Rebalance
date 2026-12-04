@@ -3,7 +3,7 @@
   "staminaConsumptionRatio": 0.05,
   "blockStaminaCost": 0.125,
   "knockdownDurationSeconds": 30,
-  "baselineFormDrain": 80,
+  "baselineFormDrain": 20,
   "killPlayersOnCombatLogout": true,
   "kiProtectionMitigationPerLevel": 0.025,
   "kiProtectionCostRatio": 0.15,
