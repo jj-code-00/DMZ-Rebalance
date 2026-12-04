@@ -1,0 +1,17 @@
+{
+  "Enabled": true,
+  "ScaleWithMorePlayers": true,
+  "HpIncreasePerPlayer": 1.0,
+  "DamageIncreasePerPlayer": 0.4,
+  "DefenseIncreasePerPlayer": 0.0,
+  "MinionsStatShare": 0.1,
+  "BossStats": {
+    "base": {
+      "HP": 60480.0,
+      "MeleeDamage": 4140.0,
+      "KiDamage": 5685.0,
+      "Defense": 2270.0,
+      "MovementSpeed": 0.276
+    }
+  }
+}

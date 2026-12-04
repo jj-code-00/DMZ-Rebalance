@@ -713,6 +713,104 @@ deliberately unchanged in this pass.
 
 ---
 
+## 21. Stack-form drains and Kaioken health
+
+Files:
+
+- `config/dragonminez/forms/kaioken.json`
+- `config/dragonminez/forms/ultrainstinct.json`
+- `config/dragonminez/forms/ultraego.json`
+- `config/dragonminez/forms/godkienhancement.json`
+- `config/dragonminez/forms/mimicry.json`
+- `config/dragonminez/forms/ultimate.json`
+
+Stack forms were not free in ki — `stackDrainMultiplier` already multiplies the main
+form's upkeep — but the cheap ones paid almost nothing for their power. Kaioken x20
+added ~18 ki/s at full mastery for a 3.9× multiplier; UI mastered added ~153 ki/s for
+5.55× plus dodge. This pass makes their cost proportional.
+
+`energyDrain` and `maxCostMultiplier`:
+
+| Form | energyDrain | maxCostMultiplier |
+|---|---:|---:|
+| Kaioken x2 / x3 / x4 / x10 / x20 | 0 → **0.20 / 0.30 / 0.40 / 0.70 / 1.00** | 0.75 → **0.40** |
+| UI sign / mastered | 0.145 / 0.165 → **0.50 / 0.80** | 0.615 / 0.679 → **0.40** |
+| UE sign / mastered | 0.145 / 0.165 → **0.50 / 0.80** | 0.627 / 0.698 → **0.40** |
+| God Ki (all five) | 0 → **0.05** | 1.0 → **0.40** |
+| Mimicry | 0 → **0.70** | 0.75 → **0.40** |
+| Ultimate | 0 → **0.15** | 0.5 → **0.40** (inert: `maxMastery 0`) |
+
+Kaioken `healthDrain`:
+
+| Form | healthDrain |
+|---|---:|
+| x2 / x3 / x4 / x10 / x20 | 0.033 / 0.072 / 0.128 / 0.165 / 0.248 → **0.10 / 0.20 / 0.35 / 0.60 / 1.00** |
+
+At 35k Saiyan Warrior (`maxKi 75,250`, regen ~482 ki/s), the expected deficit at full
+mastery is: Kaioken x20 ~339/s (3.7 min), UI mastered ~371/s (3.4 min), Mimicry
+~315/s (4.0 min), Ultimate ~188/s (6.7 min), God Ki ~117/s (10.7 min), versus Blue
+alone ~79/s (16 min). At 0 mastery the same combos drain in ~45–75 s.
+
+Biodata/frostgod stack groups already paid 1.0/1.2 drain and are unchanged;
+`overclock` is already 0.9/0.40 and is unchanged. `maxStatsMultiplier` is left at 1.0
+on stack forms, so mastery is still a cost discount only.
+
+Retest: Blue + Kaioken x20, Blue + UI mastered, Majin + Mimicry, Ultimate, God Ki on
+a mortal form. Uptime is class-dependent: Spiritualist/Cleric regenerate roughly twice
+the ki of Berserker at the same ENE.
+
+---
+
+## 22. World bosses — saga-appropriate ×8 HP / ×1.5 damage
+
+Files:
+
+- `config/dmzrevamp/worldbosses/{turles,metal_cooler_core,janemba,tamagami_1,tamagami_2,tamagami_3,gomah}.json`
+- `config/dragonminez/general-server.json`
+
+The live world bosses were 1:1 copies of their regular saga quest bosses. `WorldBossEntity`
+defines a world boss as `bossHealth(sagaNormal) = sagaNormal × HARD.hp (2.0) × 4.0` and
+`bossDamage(sagaNormal) = sagaNormal × HARD.damage (1.5)`; the Overhaul config defaults
+overrode that with the raw quest stats. Re-applied the code formula to each boss's current
+regular version (live quests in `saves/Balance Testing/dragonminez/quests/`).
+
+Rule: **HP ×8, MeleeDamage ×1.5, KiDamage ×1.5**; Defense and MovementSpeed unchanged.
+
+| Boss / phase | HP old → new | Melee old → new | Ki old → new |
+|---|---|---|---|
+| Turles | 7,560 → **60,480** | 2,760 → **4,140** | 3,790 → **5,685** |
+| Metal Cooler Core | 258,000 → **2,064,000** | 22,900 → **34,350** | 80,300 → **120,450** |
+| Janemba base | 1,350,000 → **10,800,000** | 135,000 → **202,500** | 337,000 → **505,500** |
+| Janemba transformed | 1,320,000 → **10,560,000** | 424,000 → **636,000** | 658,000 → **987,000** |
+| Tamagami 3 base | 321,000 → **2,568,000** | 120,000 → **180,000** | 110,000 → **165,000** |
+| Tamagami 3 powered | 355,000 → **2,840,000** | 151,000 → **226,500** | 138,000 → **207,000** |
+| Tamagami 2 base | 424,000 → **3,392,000** | 149,000 → **223,500** | 124,000 → **186,000** |
+| Tamagami 2 powered | 440,000 → **3,520,000** | 176,000 → **264,000** | 146,000 → **219,000** |
+| Tamagami 1 base | 518,000 → **4,144,000** | 200,000 → **300,000** | 133,000 → **199,500** |
+| Tamagami 1 powered | 545,000 → **4,360,000** | 220,000 → **330,000** | 146,000 → **219,000** |
+| Gomah | 1,470,000 → **11,760,000** | 292,000 → **438,000** | 495,000 → **742,500** |
+
+Party scaling (Option A — stop the double application):
+
+- `general-server.json → worldBoss.healthPerExtraMember`: 0.5 → **0.0**
+- `general-server.json → worldBoss.damagePerExtraMember`: 0.25 → **0.0**
+- All seven world boss files: `DamageIncreasePerPlayer` 0.2 → **0.4**;
+  `DefenseIncreasePerPlayer` 0.2 → **0.0**. `HpIncreasePerPlayer` stays 1.0.
+
+At 4 players the effective scaling is now HP ×4 / damage ×2.2, instead of the accidental
+×10 HP / ×2.8 damage from DMZ native and Overhaul stacking.
+
+Minions: `MinionsStatShare` janemba 0.1 → **0.03**, metal_cooler_core 0.1 → **0.02**.
+The share is applied to the boss's current HP, so 0.1 would have given Janemba's
+`MiniJanemba` ~1.08M HP solo. Other bosses have no minions and are unchanged.
+
+Retest one boss per tier against its regular quest version: Turles (Movies 10), Metal
+Cooler (Movies 19), Tamagami 3/2/1 (Daima 7/10/13), Gomah (Daima 17), Janemba base and
+transformed (Movies 36/37), solo and 2–4 players. Existing awakened bosses keep their old
+stats until reset/restart/kill.
+
+---
+
 ## Validation
 
 ```bash
