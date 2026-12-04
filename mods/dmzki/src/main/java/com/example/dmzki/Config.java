@@ -15,6 +15,7 @@ public final class Config {
     private static final ForgeConfigSpec.IntValue COOLDOWN_TICKS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_COOLDOWN_UPGRADES;
     private static final ForgeConfigSpec.BooleanValue EXCLUDE_COOLDOWN_LEVEL_FROM_UPGRADE_COUNT;
+    private static final ForgeConfigSpec.DoubleValue CUSTOM_DAMAGE_MULTIPLIER;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -43,6 +44,14 @@ public final class Config {
                 )
                 .define("excludeCooldownLevelFromUpgradeCount", true);
 
+        CUSTOM_DAMAGE_MULTIPLIER = builder
+                .comment(
+                        "Damage multiplier applied only to custom (non-predefined) ki techniques.",
+                        "Stacks with the per-type KiAttacks damageMultiplier in techniques.json.",
+                        "It does not change ki cost, so it improves damage per point of ki for customs."
+                )
+                .defineInRange("customDamageMultiplier", 1.5D, 0.1D, 10.0D);
+
         builder.pop();
         SPEC = builder.build();
     }
@@ -68,6 +77,14 @@ public final class Config {
             return EXCLUDE_COOLDOWN_LEVEL_FROM_UPGRADE_COUNT.get();
         } catch (RuntimeException ignored) {
             return true;
+        }
+    }
+
+    public static float customDamageMultiplier() {
+        try {
+            return CUSTOM_DAMAGE_MULTIPLIER.get().floatValue();
+        } catch (RuntimeException ignored) {
+            return 1.5F;
         }
     }
 

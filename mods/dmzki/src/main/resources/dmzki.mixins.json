@@ -6,7 +6,8 @@
   "mixins": [
     "KiCooldownMixin",
     "CooldownUpgradeMixin",
-    "UpgradeCountMixin"
+    "UpgradeCountMixin",
+    "CustomDamageMixin"
   ],
   "injectors": {
     "defaultRequire": 1

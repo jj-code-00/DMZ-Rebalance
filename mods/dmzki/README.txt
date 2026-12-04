@@ -8,6 +8,8 @@ Common Forge 1.20.1 addon for DragonMineZ 2.2.1.
 - The redundant cooldown upgrade is hidden in the technique UI and rejected
   server-side.
 - Existing cooldown levels no longer count toward the XP cost of other upgrades.
+- Custom (non-predefined) ki techniques get an extra damage multiplier that
+  does not increase their ki cost.
 
 Config: `config/dmzki-common.toml`
 
@@ -15,6 +17,7 @@ Config: `config/dmzki-common.toml`
   cooldownTicks = 2
   disableCooldownUpgrades = true
   excludeCooldownLevelFromUpgradeCount = true
+  customDamageMultiplier = 1.5
 
 The charge multiplier still applies: a 2-tick base becomes 2-4 ticks at full
 charge. 0 means the server-enforced minimum of 1 tick.

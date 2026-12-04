@@ -148,7 +148,7 @@ The instance currently has `dmzflightmodeswap-1.0.0.jar` installed.
 
 ## 8. Ki cooldowns — dmzki addon
 
-Source: `mods/dmzki/` (common Forge 1.20.1 addon, v1.0.0)
+Source: `mods/dmzki/` (common Forge 1.20.1 addon, v1.1.0)
 
 Changed at runtime (no player NBT edits):
 
@@ -162,13 +162,17 @@ Changed at runtime (no player NBT edits):
 - `KiAttackData.getTotalUpgradeCount()` — excludes existing `cooldownLevel`
   when `excludeCooldownLevelFromUpgradeCount = true`, so old cooldown levels
   do not inflate the XP cost of damage/size/speed upgrades.
+- `KiAttackData.getConfiguredDamageMultiplier()` — multiplies the configured
+  type damage by `customDamageMultiplier` (default 1.5) for non-predefined
+  techniques only. `getCalculatedCost()` does not call this method, so custom
+  damage per point of ki rises. Predefined techniques are unchanged.
 
 Reason: predefined ki cooldowns are 8-45 s and custom techniques derive
 12-235 s; the user wants ki drain (cost) to be the only real limiter. Existing
 cooldown levels become inert; they are not removed.
 
-Built jar: `build/libs/dmzki-1.0.0.jar`. Installed as
-`minecraft/mods/dmzki-1.0.0.jar`.
+Built jar: `build/libs/dmzki-1.1.0.jar`. Installed as
+`minecraft/mods/dmzki-1.1.0.jar`.
 
 Config defaults:
 
@@ -177,8 +181,46 @@ Config defaults:
 | `ki.cooldownTicks` | 2 |
 | `ki.disableCooldownUpgrades` | true |
 | `ki.excludeCooldownLevelFromUpgradeCount` | true |
+| `ki.customDamageMultiplier` | 1.5 |
 
 Full restart required (not `/reload`).
+
+---
+
+## 9. Ki attack damage and cast time — techniques.json
+
+File: `config/dragonminez/techniques.json`
+
+`KiAttacks.<type>.damageMultiplier` and `.castTimeTicks`:
+
+| Type | damageMultiplier | castTimeTicks |
+|---|---:|---:|
+| small_ball | 1.0 | 0 |
+| laser | 1.0 | 0 |
+| disk | 1.2 | 30 → **24** |
+| barrage | 1.4 | 40 → **32** |
+| medium_ball | 1.4 | 30 → **24** |
+| beam | 1.4 | 50 → **35** |
+| wave | 1.6 | 50 → **35** |
+| shield | 1.2 | 40 → **32** |
+| area | 1.8 | 40 → **32** |
+| giant_ball | 2.2 | 60 → **45** |
+| explosion | 2.6 | 60 → **45** |
+
+Reason: DragonMineZ applies its code type multiplier (1.0-2.6) to ki **cost**
+but not to damage, while the config type damage multiplier was 1.0 for every
+type. That made giant balls and explosions cost 2.2-2.6x more for the same
+base damage. Setting the config damage multiplier to the same scale restores
+per-ki parity across types. The config damage multiplier is not part of the
+cost formula, so this is a damage buff at unchanged drain.
+
+Cast times are reduced by roughly 30% so the charge is less of a bottleneck
+and the ki pool is the main limiter. `kiCostMultiplier` is left at 1.0.
+
+Custom techniques additionally receive `ki.customDamageMultiplier` (1.5), so
+e.g. a custom wave is 1.0 x 1.6 x 1.5 = 2.4 effective per-technique damage and
+a custom giant is 2.0 x 2.2 x 1.5 = 6.6, close to the predefined signatures
+without changing their cost.
 
 ---
 
