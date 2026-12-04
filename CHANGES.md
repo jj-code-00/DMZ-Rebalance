@@ -674,6 +674,45 @@ Deliberately left unchanged:
 
 ---
 
+## 20. Stack-form HP normalization + formMitigation softening
+
+Files:
+
+- `config/dragonminez/forms/friezabiodata.json`
+- `config/dragonminez/forms/piccolobiodata.json`
+- `config/dragonminez/forms/frostgodforms.json`
+- `config/dmzrevamp/formMitigation.json`
+
+These three groups are routed as **stack skills** (`skills.json → stackSkills`), but
+§13 gave them main-form treatment. Their VIT multiplier stacked a second full HP form
+on top of the main form (Bio `perfectblue` × `friezabiodata.black` = 121× HP; Frost
+`fifth` × `frostgodforms.black` = 84× HP). Set `vitMultiplier = 1.0`; their
+STR/SKP/PWR/DEF identity and drains are unchanged.
+
+| Group | Form | vitMultiplier |
+|---|---|---:|
+| friezabiodata | goldenbioandroid | 3.78 → **1.0** |
+| friezabiodata | blackbioandroid | 5.15 → **1.0** |
+| piccolobiodata | orangebioandroid | 4.09 → **1.0** |
+| piccolobiodata | orangegiantbioandroid | 4.77 → **1.0** |
+| frostgodforms | golden | 4.42 → **1.0** |
+| frostgodforms | black | 5.55 → **1.0** |
+
+`formMitigation.formReduction.formDivisorMulti`: **0.05 → 0.015**.
+
+Forms now scale HP and DEF directly (`vitMultiplier = defMultiplier = F`), so the old
+divisor double-counted. At Blue full mastery/ki the divisor drops from ~2.26× to
+~1.38×; the `FormReductionCap` 0.7 cap is unchanged.
+
+Why: remove the free second HP layer from the Bio/Frost stacks and stop form DEF from
+being counted both as raw DEF and as a post-mitigation divisor.
+
+Retest: Bio Android `perfectblue` + `friezabiodata.black`, Frost `fifth` +
+`frostgodforms.black`, and a Saiyan Blue fight. Stack drains and world bosses are
+deliberately unchanged in this pass.
+
+---
+
 ## Validation
 
 ```bash
