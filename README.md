@@ -68,10 +68,13 @@ The jar is written to `build/libs/dmzgroundflight-1.0.0.jar`. Copy it to
 
 ## Flight Mode Swap
 
-`mods/dmzflightmodeswap/` is a client-only Forge 1.20.1 addon (no mixins). While the
-Fly skill is active, double-tapping Sprint swaps Search and Combat flight mode by
-sending DragonMineZ's own `FlightModeC2S(target)` packet. It does nothing on the
-ground and never starts flight. Alt+F and the radial menu still work.
+`mods/dmzflightmodeswap/` is a client-only Forge 1.20.1 addon. Flight always starts
+in **Combat**; double-tap Sprint and keep holding it to enter **Search**; release
+Sprint (or open a menu) to return to Combat. Search cannot be entered any other
+way: the addon cancels foreign `FlightModeC2S` packets, so Alt+F and the radial
+Flight Mode node no longer switch modes, and Combat is re-asserted while Search is
+not held. DragonMineZ's Alt+F mode message is suppressed in favour of a short
+`Combat` / `Search (hold Sprint)` action-bar line.
 
 Build (JDK 17, Forge 47.4.28):
 
@@ -80,7 +83,7 @@ cd mods/dmzflightmodeswap
 ./gradlew build --no-daemon
 ```
 
-The jar is written to `build/libs/dmzflightmodeswap-1.0.0.jar`. Copy it to
+The jar is written to `build/libs/dmzflightmodeswap-1.1.0.jar`. Copy it to
 `minecraft/mods/` and restart. Remove it to roll back.
 
 ## Ki Cooldown (dmzki)

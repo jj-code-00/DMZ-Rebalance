@@ -3,34 +3,53 @@ package com.example.dmzflightmodeswap;
 import com.dragonminez.common.network.C2S.FlightModeC2S;
 import com.dragonminez.common.network.NetworkHandler;
 import com.dragonminez.common.stats.StatsCapability;
+import com.dragonminez.common.stats.StatsData;
 import com.dragonminez.common.stats.StatsProvider;
 import com.dragonminez.common.stats.skills.Skill;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Double-tap Sprint while flying to swap Search <-> Combat flight mode.
+ * Flight mode policy for the pack:
  *
- * Sprint is only read as an input here; DMZ already uses it as a held key, but
- * nothing double-taps it. The mode packet is DragonMineZ's own FlightModeC2S,
- * so the server keeps authority and the normal action-bar mode message fires.
+ *   - Flight always starts in Combat mode.
+ *   - Double-tap Sprint and keep holding it to enter Search flight.
+ *   - Release Sprint (or open a menu) to return to Combat.
+ *   - Combat is re-asserted every tick while Search is not held, so no other
+ *     source (Alt+F, radial menu, another mod) can leave you in Search.
  *
- * Gated to an active Fly skill: double-tapping Sprint on the ground does nothing
- * and never starts flight or charges ki. The existing Alt+F binding still works.
+ * The foreign FlightModeC2S packets are cancelled in NetworkHandlerModePacketMixin;
+ * the mode-change action bar message is suppressed in FlySkillEventModeMessageMixin.
  */
 @Mod.EventBusSubscriber(modid = DmzFlightModeSwap.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SprintModeSwapEvents {
     /** Same window DragonMineZ uses for its own double-taps (250 ms), slightly forgiving. */
     private static final long DOUBLE_TAP_MS = 275L;
+    /** The second tap must be held this long before Search engages, so a quick double-tap does nothing. */
+    private static final long SEARCH_HOLD_DELAY_MS = 100L;
+    /** Re-send guard while waiting for the server sync, or if a request was rejected. */
+    private static final long REQUEST_RETRY_MS = 500L;
 
     private static boolean wasSprintDown;
-    private static long lastSprintTapMs;
+    private static long lastTapMs;
+    private static boolean pendingSearch;
+    private static long pendingSinceMs;
+    private static boolean searchHold;
+    private static int lastRequestedMode = -1;
+    private static long lastRequestMs;
+    private static boolean sendingModePacket;
 
     private SprintModeSwapEvents() {
+    }
+
+    /** Read by NetworkHandlerModePacketMixin: our own mode packets must pass. */
+    public static boolean isSendingModePacket() {
+        return sendingModePacket;
     }
 
     @SubscribeEvent
@@ -42,41 +61,94 @@ public final class SprintModeSwapEvents {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
-            wasSprintDown = false;
-            lastSprintTapMs = 0L;
+            resetState();
             return;
         }
 
-        boolean sprintDown = minecraft.options.keySprint.isDown();
-        if (sprintDown && !wasSprintDown && minecraft.screen == null) {
-            long now = System.currentTimeMillis();
-            if (now - lastSprintTapMs <= DOUBLE_TAP_MS) {
-                lastSprintTapMs = 0L;
-                swapFlightMode(player);
-            } else {
-                lastSprintTapMs = now;
+        StatsData data = StatsProvider.get(StatsCapability.INSTANCE, player).resolve().orElse(null);
+        if (data == null || !data.getStatus().isHasCreatedCharacter()) {
+            resetState();
+            return;
+        }
+
+        Skill fly = data.getSkills().getSkill("fly");
+        Skill kiControl = data.getSkills().getSkill("kicontrol");
+        if (fly == null || fly.getLevel() <= 0 || kiControl == null || kiControl.getLevel() <= 0) {
+            resetState();
+            return;
+        }
+
+        boolean down = minecraft.options.keySprint.isDown();
+        boolean rising = down && !wasSprintDown;
+        boolean screenOpen = minecraft.screen != null;
+        boolean flying = fly.isActive();
+        long now = System.currentTimeMillis();
+
+        // Release, menu, or leaving flight ends the Search hold.
+        if (searchHold && (!down || screenOpen || !flying)) {
+            searchHold = false;
+            if (requestMode(data, 1, now) && flying) {
+                player.displayClientMessage(Component.literal("Combat"), true);
             }
         }
-        wasSprintDown = sprintDown;
+
+        if (rising && !screenOpen && flying) {
+            if (now - lastTapMs <= DOUBLE_TAP_MS) {
+                pendingSearch = true;
+                pendingSinceMs = now;
+            }
+            lastTapMs = now;
+        }
+
+        if (pendingSearch) {
+            if (!down || screenOpen || !flying) {
+                pendingSearch = false;
+            } else if (now - pendingSinceMs >= SEARCH_HOLD_DELAY_MS) {
+                pendingSearch = false;
+                searchHold = true;
+                if (requestMode(data, 0, now)) {
+                    player.displayClientMessage(Component.literal("Search (hold Sprint)"), true);
+                }
+            }
+        }
+
+        // Combat is the default. This also reverts any other Search source.
+        if (!searchHold && data.getStatus().getFlightMode() != 1) {
+            if (requestMode(data, 1, now) && flying) {
+                player.displayClientMessage(Component.literal("Combat"), true);
+            }
+        }
+
+        wasSprintDown = down;
     }
 
-    private static void swapFlightMode(LocalPlayer player) {
-        StatsProvider.get(StatsCapability.INSTANCE, player).ifPresent(data -> {
-            if (!data.getStatus().isHasCreatedCharacter() || data.getStatus().isStunned()) {
-                return;
-            }
+    private static boolean requestMode(StatsData data, int target, long now) {
+        if (data.getStatus().getFlightMode() == target) {
+            return false;
+        }
+        if (target == lastRequestedMode && now - lastRequestMs < REQUEST_RETRY_MS) {
+            return false;
+        }
 
-            Skill fly = data.getSkills().getSkill("fly");
-            Skill kiControl = data.getSkills().getSkill("kicontrol");
-            if (fly == null || fly.getLevel() <= 0 || kiControl == null || kiControl.getLevel() <= 0) {
-                return;
-            }
-            if (!fly.isActive()) {
-                return;
-            }
-
-            int target = data.getStatus().getFlightMode() == 1 ? 0 : 1;
+        lastRequestedMode = target;
+        lastRequestMs = now;
+        sendingModePacket = true;
+        try {
             NetworkHandler.sendToServer(new FlightModeC2S(target));
-        });
+        } finally {
+            sendingModePacket = false;
+        }
+        return true;
+    }
+
+    private static void resetState() {
+        wasSprintDown = false;
+        lastTapMs = 0L;
+        pendingSearch = false;
+        pendingSinceMs = 0L;
+        searchHold = false;
+        lastRequestedMode = -1;
+        lastRequestMs = 0L;
+        sendingModePacket = false;
     }
 }

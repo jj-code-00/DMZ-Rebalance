@@ -2,24 +2,34 @@ DMZ Flight Mode Swap
 ====================
 
 Client-only Forge 1.20.1 addon. It does not modify DragonMineZ, Overhaul, or
-any existing jar. No mixins, no refmap.
+any existing jar.
 
-Why it exists
--------------
-DragonMineZ switches flight mode with Second Function + Fly (Alt+F by default)
-or the radial menu. This addon adds a faster in-combat trigger: double-tap the
-Sprint key while flying to swap between Search and Combat flight.
+Policy
+------
+- Flight always starts in Combat mode.
+- Double-tap Sprint (currently Left Shift) and keep holding it to enter Search.
+- Release Sprint (or open a menu, or leave flight) to return to Combat.
+- Search cannot be entered any other way. Alt+F and the radial Flight Mode node
+  are cancelled client-side, and Combat is re-asserted every tick while Search is
+  not held.
 
-- Works only while the Fly skill is active. Double-tapping Sprint on the ground
-  does nothing and never starts flight.
-- Sends DragonMineZ's own FlightModeC2S packet, so the server still validates
-  the switch and the normal mode-change action-bar message appears.
-- Follows the Sprint keybind (currently Left Shift in the instance).
-- The existing Alt+F binding still works.
+Implementation
+--------------
+- SprintModeSwapEvents: tick state machine, 275 ms double-tap window, 100 ms
+  minimum hold before Search engages, 500 ms request retry guard.
+- NetworkHandlerModePacketMixin: cancels FlightModeC2S packets not sent by this
+  mod, which neutralises the Alt+F combo and the radial Flight Mode node.
+- FlySkillEventModeMessageMixin: drops DragonMineZ's "mode switched (Alt + F)"
+  action-bar line. The mod sends its own "Combat" / "Search (hold Sprint)" line.
 
-Important: while CombatFlyLock is active (8 s after taking damage in the stock
-config), switching back to Search is rejected by the server. Pair this addon
-with a shorter combatFlyLockSeconds (or no auto-switch) in combat.json.
+Client-side invariant: on a dedicated server a modified client could still send
+FlightModeC2S directly. Single-player and normal clients are covered.
+
+Pairing
+-------
+The pack's combat.json is tuned for Combat being the default:
+combatFlyBaseSpeed 0.1 -> 0.2, combatFlySprintSpeed 0.2 -> 0.35,
+combatFlyImpulseCooldownTicks 25 -> 15.
 
 Build
 -----
@@ -30,7 +40,7 @@ Build
    export PATH="$JAVA_HOME/bin:$PATH"
 3. Run:
    ./gradlew build --no-daemon
-4. The jar is in build/libs/dmzflightmodeswap-1.0.0.jar.
+4. The jar is in build/libs/dmzflightmodeswap-1.1.0.jar.
 
 Runtime
 -------

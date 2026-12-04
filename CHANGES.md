@@ -123,29 +123,50 @@ File: `config/dragonminez/combat.json`
 
 - `combatFlyAutoSwitchOnDamage`: **true → false**
 - `combatFlyLockSeconds`: **8 → 1**
+- `combatFlyBaseSpeed`: **0.1 → 0.2**
+- `combatFlySprintSpeed`: **0.2 → 0.35**
+- `combatFlyImpulseCooldownTicks`: **25 → 15**
 
 Damaging or being damaged while flying no longer forces Combat mode, and the
 `CombatFlyLock` that blocks switching back to Search lasts 1 s instead of 8 s.
 This is field 1 of `CombatEvent.maybeForceCombatFly()` and the
-`hasCooldown("CombatFlyLock")` gate in `FlightModeC2S`. Tuning note: this removes
-the old automatic anti-kite switch; the player now chooses Search vs Combat with
-Alt+F, the radial menu, or the new Sprint double-tap.
+`hasCooldown("CombatFlyLock")` gate in `FlightModeC2S`.
+
+Combat is now the default flight mode (see §7), so its base speed and impulse
+cooldown are raised toward DMZ's own defaults: default flight no longer crawls
+and dash impulses come back in 0.75 s instead of 1.25 s. Search is still the
+fast mode; `combatFlyBaseSpeed` is also Search flight's minimum input speed, so
+Search pulls away slightly faster too. With auto-switch off the
+`combatFlyLockSeconds = 1` value is currently inert (the only writer is gated
+by `combatFlyAutoSwitchOnDamage`); it is kept for a possible rollback.
 
 ---
 
 ## 7. DMZ Flight Mode Swap
 
-Source: `mods/dmzflightmodeswap/` (client-only Forge 1.20.1 addon, v1.0.0, no mixins)
+Source: `mods/dmzflightmodeswap/` (client-only Forge 1.20.1 addon, v1.1.0)
 
-Double-tap Sprint (currently Left Shift) while the Fly skill is active to swap
-between Search and Combat flight mode. It sends DragonMineZ's own
-`FlightModeC2S(target)` packet, so the server still validates the switch. Gated to
-an active Fly skill, so it cannot start flight from the ground or charge ki.
+Flight policy:
+
+- Flight always starts in **Combat** mode.
+- Double-tap Sprint (currently Left Shift) and keep holding → **Search**.
+- Release Sprint, open a menu, or leave flight → back to **Combat**.
+- Search cannot be entered any other way. Alt+F and the radial Flight Mode node
+  send `FlightModeC2S`; `NetworkHandlerModePacketMixin` cancels every mode packet
+  that the addon did not send, and Combat is re-asserted each tick while Search is
+  not held.
+- `FlySkillEventModeMessageMixin` drops DragonMineZ's "mode switched (Alt + F)"
+  action-bar line; the addon prints `Combat` / `Search (hold Sprint)` instead.
+
+The double-tap window is 275 ms and the second press must be held for 100 ms
+before Search engages, so a quick double-tap does nothing. The invariant is
+client-side; single-player and normal clients are covered, but a modified client
+on a dedicated server could still send the packet directly.
 
 No config keys. Depends on `dragonminez [2.2.1,2.3.0)`.
 
-Built jar: `build/libs/dmzflightmodeswap-1.0.0.jar`.
-The instance currently has `dmzflightmodeswap-1.0.0.jar` installed.
+Built jar: `build/libs/dmzflightmodeswap-1.1.0.jar`.
+The instance currently has `dmzflightmodeswap-1.1.0.jar` installed.
 
 ---
 
