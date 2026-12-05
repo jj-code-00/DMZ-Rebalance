@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = SparkingLockOn.class, remap = false, priority = 2000)
 public abstract class SparkingLockOnPartyMixin {
 
-    @Inject(method = "rank", at = @At("RETURN"), require = 1)
+    @Inject(method = "rank", at = @At("RETURN"), require = 1, cancellable = true)
     private static void dmzlockonparty$skipPartyMembers(
             LocalPlayer player, CallbackInfoReturnable<List<LivingEntity>> cir) {
         List<LivingEntity> ranked = cir.getReturnValue();

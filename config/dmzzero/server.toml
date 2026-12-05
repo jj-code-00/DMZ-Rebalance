@@ -1,3 +1,7 @@
+#The DMZ Zero version that created this file.
+createdBy = "DMZ Zero 0.18.1 or older"
+#This file's config version. A newer DMZ Zero reads it to carry your settings over, so leave it as it is.
+configVersion = 1
 
 [growth]
 
@@ -13,6 +17,278 @@
 		#Zenkai boost added for each Potential level above 1, in normal boosts. 0 turns it off.
 		#Range: 0.0 ~ 4.0
 		zenkaiPerLevel = 0.5
+		#Percent chance a new character rolls Potential 1. The five are scaled to add up to 100.
+		#Range: 0.0 ~ 100.0
+		chance1 = 59.0
+		#Percent chance a new character rolls Potential 2. The five are scaled to add up to 100.
+		#Range: 0.0 ~ 100.0
+		chance2 = 25.0
+		#Percent chance a new character rolls Potential 3. The five are scaled to add up to 100.
+		#Range: 0.0 ~ 100.0
+		chance3 = 10.0
+		#Percent chance a new character rolls Potential 4. The five are scaled to add up to 100.
+		#Range: 0.0 ~ 100.0
+		chance4 = 5.0
+		#Percent chance a new character rolls Potential 5. The five are scaled to add up to 100.
+		#Range: 0.0 ~ 100.0
+		chance5 = 1.0
+		#With DMZ Ultra 0.7.0 or later, use Ultra's Potential instead of DMZ Zero's. A change takes effect after a restart.
+		useUltraPotential = false
+
+		[growth.potential.human]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.saiyan]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.namekian]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.frostdemon]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.bioandroid]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.majin]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.glind]
+			#Percent chance this race rolls Potential 1. -1 leaves it to the class, then the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this race rolls Potential 2. -1 leaves it to the class, then the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this race rolls Potential 3. -1 leaves it to the class, then the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this race rolls Potential 4. -1 leaves it to the class, then the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this race rolls Potential 5. -1 leaves it to the class, then the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.warrior]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.spiritualist]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.martialartist]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.berserker]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.paladin]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.tank]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.cleric]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
+
+		[growth.potential.unversed]
+			#Percent chance this class rolls Potential 1. -1 uses the general chance1.
+			#Range: -1.0 ~ 100.0
+			chance1 = -1.0
+			#Percent chance this class rolls Potential 2. -1 uses the general chance2.
+			#Range: -1.0 ~ 100.0
+			chance2 = -1.0
+			#Percent chance this class rolls Potential 3. -1 uses the general chance3.
+			#Range: -1.0 ~ 100.0
+			chance3 = -1.0
+			#Percent chance this class rolls Potential 4. -1 uses the general chance4.
+			#Range: -1.0 ~ 100.0
+			chance4 = -1.0
+			#Percent chance this class rolls Potential 5. -1 uses the general chance5.
+			#Range: -1.0 ~ 100.0
+			chance5 = -1.0
 
 	[growth.tenaciousBody]
 		#Human passive: faster stamina regen. Lost when turned into an android.
@@ -85,7 +361,7 @@
 		shadowMinutes = 5
 
 	[growth.diary]
-		#Keep a training diary: /dmzzero today shows the TP you earned today and yesterday, by where it came from.
+		#Keep a training diary: /dmzzero today shows the TP you earned and time in each form, today and yesterday.
 		enabled = true
 
 [fighting]
@@ -139,6 +415,8 @@
 		#Most stalactites one shockwave or clash knocks down, with destruction on. They hurt nobody and heal. 0 is none.
 		#Range: 0 ~ 32
 		ceilingStalactites = 8
+		#Charging ki or powering up near trees shakes a few leaves loose. Particles only.
+		chargeLeaves = true
 
 	[fighting.transformBurst]
 		#Finishing a transformation sends a shockwave that pushes enemies and ki blasts away. Party members are spared.
@@ -228,7 +506,7 @@
 		battleCries = true
 
 	[fighting.techniqueSets]
-		#Save what's in your technique slots as named sets and swap them: /dmzzero techniques, or the ; key.
+		#Save your technique slots as named sets and swap them: the Skills menu, /dmzzero techniques, or the ; key.
 		enabled = true
 		#Sets each character can keep.
 		#Range: 1 ~ 16
@@ -452,6 +730,39 @@
 		#Seconds the whole extra takes to fade back to full after the overcharge. 0 drops it at once.
 		#Range: 0 ~ 600
 		fadeSeconds = 10
+		#A technique fired with ki past full uses up the extra for more damage: 1% more per 1% past full.
+		spend = true
+		#Most extra damage from spending the overcharge, as a share: 0.25 is 25% more.
+		#Range: 0.0 ~ 1.0
+		spendDamage = 0.25
+
+	[ki.blast]
+		#Players may fire a laser instead of the basic ki blast, at the same ki cost, damage and cooldown.
+		laser = true
+		#Players may tap a spread shot: three smaller blasts in a fan, for one blast's ki cost and cooldown.
+		spread = true
+		#Damage of each spread blast, as a share of one basic ki blast's.
+		#Range: 0.1 ~ 1.0
+		spreadDamage = 0.33
+		#Degrees between the spread's blasts.
+		#Range: 2.0 ~ 45.0
+		spreadAngle = 12.0
+		#Players may hold for a charged ball: it grows in front of you and flies when you let go.
+		charged = true
+		#Seconds until a charged ball is full. It flies on its own then.
+		#Range: 1 ~ 10
+		chargeSeconds = 3
+		#Damage of a full charged ball, times a basic ki blast's.
+		#Range: 1.0 ~ 10.0
+		chargeDamage = 3.0
+		#Size of a full charged ball, times a basic ki blast's.
+		#Range: 1.0 ~ 6.0
+		chargeSize = 3.0
+		#Ki a charged ball takes each second while it grows, as a share of your max ki.
+		#Range: 0.0 ~ 1.0
+		chargeKiPerSecond = 0.05
+		#Allies' charged balls that touch while growing join into one, thrown by whoever lets go last.
+		chargeJoin = true
 
 [travel]
 
@@ -492,6 +803,8 @@
 		#Share of your mining speed on the ground you keep in flight. 1 is all of it, 0.2 is vanilla's.
 		#Range: 0.2 ~ 1.0
 		miningSpeed = 1.0
+		#Riding a Flying Nimbus or a Black Nimbus fast and low leaves the same wake.
+		nimbusWake = true
 
 	[travel.running]
 		#Running faster than vanilla sprinting kicks up dust, sand, snow or bits of grass behind you. No blocks change.
@@ -508,9 +821,9 @@
 		flyLevel = 1
 
 	[travel.lifts]
-		#Crouch and right-click a party member with an empty hand, then stand up, to ride on their back.
+		#Crouch and right-click a player with an empty hand, then stand up, to ride on their back.
 		enabled = true
-		#Most blocks away a party member can be to climb on.
+		#Most blocks away the other player can be to climb on.
 		#Range: 1.0 ~ 8.0
 		reach = 4.0
 		#Seconds of slow falling after you let go in the air. 0 turns it off.
@@ -523,6 +836,8 @@
 		#Widest animal or villager you can pick up, in blocks. A cow is 0.9, a polar bear 1.4.
 		#Range: 0.3 ~ 4.0
 		carryMaxWidth = 1.5
+		#Only party members can climb on each other's backs. Off: others can too, once the carrier crouch-clicks them back.
+		partyOnly = false
 
 	[travel.shoulder]
 		#Party members crouching right next to someone using DragonMineZ's Instant Transmission go along.
@@ -570,6 +885,23 @@
 		#Range: 0.0 ~ 30.0
 		rollSeconds = 3.0
 
+	[travel.vehicles]
+		#How fast both Nimbuses fly, climb and boost, as a share of DragonMineZ's own. 2 is twice as fast.
+		#Range: 0.25 ~ 2.0
+		nimbus = 1.0
+		#How fast the Car drives, as a share of DragonMineZ's own. 2 is twice as fast.
+		#Range: 0.25 ~ 2.0
+		car = 1.0
+		#How fast the Capsule Corp. 576 flies, climbs and boosts, as a share of DragonMineZ's own. 2 is twice as fast.
+		#Range: 0.25 ~ 2.0
+		capsuleCorp576 = 1.0
+		#How fast the Space Pod flies, climbs and boosts, as a share of DragonMineZ's own. 2 is twice as fast.
+		#Range: 0.25 ~ 2.0
+		spacePod = 1.0
+		#How fast Frieza's Capsule goes, climbs and boosts, as a share of DragonMineZ's own. 2 is twice as fast.
+		#Range: 0.25 ~ 2.0
+		friezaCapsule = 1.0
+
 [versus]
 
 	[versus.duels]
@@ -595,6 +927,8 @@
 		#Seconds before someone you declined can challenge you again. 0 turns the wait off.
 		#Range: 0 ~ 3600
 		declineWaitSeconds = 60
+		#When a duel ends, the damage in and around its ring heals right away, at the healing wish's speed.
+		healsAfter = true
 
 	[versus.battles]
 		#/dmzzero battle open starts a free-for-all on a Null Realm stage. The last one standing wins.
@@ -661,6 +995,10 @@
 		#How far off the moon you can look to start the Oozaru charge. Straight up always counts. 0 leaves only that.
 		#Range: 0.0 ~ 45.0
 		oozaruLookDegrees = 18.0
+		#While a moon is gone, Shenron and Porunga can grant Bring back the moon.
+		wish = true
+		#A destroyed moon never comes back by itself, only by the wish. Ops can still restore it.
+		onlyByWish = false
 
 	[world.villages]
 		#Villagers react to DMZ alignment: good fighters pay less, evil ones pay more and are feared.
@@ -752,9 +1090,11 @@
 		#DMZ's passive form mastery is multiplied by this while you stay transformed in the Time Chamber. 1 is off.
 		#Range: 1.0 ~ 10.0
 		masteryMultiplier = 3.0
+		#Leaving the Time Chamber gives a line with how long you were inside, the TP you earned and how deep you went.
+		summary = true
 
 		[world.timeChamber.training]
-			#Refight the saga bosses and mobs you've beaten as training copies that drop nothing (key K, /dmzzero training).
+			#Refight the bosses and mobs you've beaten as copies that drop nothing (key K). DMZ Ultra 0.7.0 or later turns it off.
 			enabled = true
 			#Training copies only come in the Time Chamber.
 			onlyInChamber = true
@@ -970,6 +1310,22 @@
 		farmersDelight = true
 		#DragonMineZ's flowers make suspicious stew. A change takes effect after /reload or a restart.
 		flowerStew = true
+
+	[world.sound]
+		#Sonic booms and strong forms' bursts can be heard far away, out to the range below.
+		far = true
+		#Far-off booms reach players a moment after the flash, at the speed of sound. Up close nothing changes.
+		delay = true
+		#How fast sound travels, in blocks a second. A block is a metre, so 343 is real.
+		#Range: 50 ~ 2000
+		speed = 343
+		#How far a sonic boom or a strong form's burst can be heard, in blocks.
+		#Range: 48 ~ 512
+		range = 192
+
+	[world.sleep]
+		#A full night's sleep refills ki and stamina.
+		refill = true
 
 [magic]
 	#Glinds cast spells with DMZ's Action key in Racial mode. Needs DMZ Zero on the player's client.

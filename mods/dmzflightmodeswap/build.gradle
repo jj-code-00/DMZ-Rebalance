@@ -127,7 +127,6 @@ dependencies {
 
     // Local mod APIs we link against. compileOnly: they are supplied by the game at runtime.
     compileOnly files('libs/dragonminez-2.2.1.jar')
-    compileOnly files('libs/dmzrevamp-2.2.4.jar')
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }

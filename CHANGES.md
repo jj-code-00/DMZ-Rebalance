@@ -252,7 +252,7 @@ without changing their cost.
 
 ## 10. DMZ Lock-On Party Filter
 
-Source: `mods/dmzlockonparty/` (client-only Forge 1.20.1 mixin addon, v1.0.0)
+Source: `mods/dmzlockonparty/` (client-only Forge 1.20.1 mixin addon, v1.0.1)
 File: `src/main/java/com/example/dmzlockonparty/mixin/SparkingLockOnPartyMixin.java`
 
 DMZ Sparking owns lock-on: `LockOnAcquireMixin` cancels DragonMineZ's
@@ -275,8 +275,32 @@ Version-pinned: `mods.toml` requires `dragonminez [2.2.1,2.3.0)` and
 update fails visibly instead of silently skipping. No config keys are read or
 written.
 
-Built jar: `build/libs/dmzlockonparty-1.0.0.jar`.
-The instance currently has `dmzlockonparty-1.0.0.jar` installed.
+### v1.0.1 — crash fix (party boss fight)
+
+File: `src/main/java/com/example/dmzlockonparty/mixin/SparkingLockOnPartyMixin.java`
+
+- `@Inject(method = "rank", at = @At("RETURN"), require = 1)` →
+  **`@Inject(..., require = 1, cancellable = true)`**
+
+Reason: the handler calls `cir.setReturnValue(filtered)`, but the injection was
+registered non-cancellable. Mixin's `CallbackInfoReturnable.setReturnValue` calls
+`cancel()`, which throws
+`CancellationException: The call rank is not cancellable` (mixin 0.8.5,
+`CallbackInfo.java:101`). The branch is only taken when the filter actually drops a
+party member — party PvP off, teammate inside the lock-on cone, ki sense active — so
+solo lock-on never hit it. First partied boss fight crashed the client on the lock-on
+key.
+
+No logic change: the filtered list and the party/PvP checks are unchanged. The
+annotation now merely permits the callback to replace `rank()`'s return value.
+
+Built jar: `build/libs/dmzlockonparty-1.0.1.jar` (JDK 17).
+The instance currently has `dmzlockonparty-1.0.1.jar` installed; the 1.0.0 jar was
+moved to `/tmp/opencode/balance-backups/20261204-222055/`. Full restart required.
+
+Retest: in a party with party PvP **off**, lock onto a boss with the teammate inside
+the cone and Alt+Z cycle — the teammate should be skipped and the client must not
+crash. Then enable party PvP and confirm teammates become lockable again.
 
 ---
 
@@ -2017,6 +2041,161 @@ a stack form; let upkeep auto-drop a form; then transform at low HP and confirm
 the existing top-up still behaves as before.
 
 Synced: `DMZ-Rebalance/mods/dmzformvitals/` and this file.
+
+---
+
+## 47. Anti-fall flight — ki clash only, one activation per clash
+
+Supersedes §45. `dmzflightmodeswap` **1.2.0 → 1.2.1**.
+
+Problem with 1.2.0:
+
+- It triggered on lock-on and strike clash, so merely walking off a ledge while
+  locked on activated flight.
+- It retried every 500 ms, so turning flight off while locked on immediately
+  re-enabled it.
+
+New behaviour:
+
+- Trigger **only** `ClientBeamClashState.isActive()` (ki clash). Lock-on and
+  strike clash are no longer triggers.
+- **One activation per clash.** Once flight is activated — or was already active
+  when the clash started — the handler latches for the rest of the clash.
+  Manually turning flight off is respected.
+- The latch resets when the ki clash ends, so the next clash can activate again.
+- Any fall during the clash counts (`fallDistance >= 0.5`, not on ground, not in
+  water/lava, not climbing, not elytra). No separate block-break check.
+- Still requires `fly` + `kicontrol`; no flight = nothing.
+- Leaves flight on after activation; no auto-disable.
+
+Code changes:
+
+- `AntiFallFlight`: removed `LockOnEvent` and `ClientStrikeClashState`, added the
+  one-per-clash latch.
+- `mods.toml` / `build.gradle`: removed the `dmzrevamp` dependency and
+  `compileOnly` (the ki-clash state is DMZ base).
+- Built jar: `build/libs/dmzflightmodeswap-1.2.1.jar`; installed as
+  `minecraft/mods/dmzflightmodeswap-1.2.1.jar`. Old 1.2.0 moved out.
+
+Retest: (1) lock on, walk off a ledge — no activation; (2) ki clash and fall /
+block below — activates once; (3) turn flight off mid-clash — stays off; (4) a
+later ki clash can activate again; (5) strike clash + fall — no activation;
+(6) no fly skill — nothing.
+
+Synced: `DMZ-Rebalance/mods/dmzflightmodeswap/` and this file.
+
+---
+
+## 48. DMZ Zero 0.18.0 → 0.18.2 — migration audit + spread-shot parity
+
+Files:
+
+- `config/dmzzero/server.toml` (migrated by the mod, then one value tuned)
+- `config/dmzzero/client.toml` (migrated by the mod; client-only)
+- `config/dmzki-common.toml` (unchanged)
+
+Update result: the 0.18.2 launch migrated both Zero configs from config
+version 0 to 1. Parsed key/value diff against the previous live copy:
+**0 keys removed, 0 values changed, 112 keys added** at their new defaults.
+All three pack tuning values survived:
+
+| Key | Live after update |
+|---|---:|
+| `growth.underdog.minRatio` | 2.7 |
+| `growth.kiMastery.costMultiplier` | 0.85 |
+| `growth.potential.zenkaiPerLevel` | 0.5 |
+
+Changed:
+
+- `ki.blast.spreadDamage`: **0.4 → 0.33**
+
+Reason: 0.18.2 adds a three-shot spread basic blast. At 0.4 each it is
+3 × 0.4 = **1.2× one basic blast** for the same 2 % max-ki cost and 32-tick
+cooldown, i.e. a free +20 % single-target upgrade whenever all three shots
+connect. At 0.33 the fan totals ~0.99×, so it stays an AOE/coverage option
+without raising basic-blast DPS. `spread`, `spreadAngle` (12°) and the other
+new `[ki.blast]` options stay enabled.
+
+Kept at default: `ki.overcharge.spend = true`, `spendDamage = 0.25`. Zero now
+lets a technique fired while overcharged spend the extra for up to +25 %
+damage. This changes overcharge from a pure pool extension to a capped burst;
+accepted for this pass and left for a retest rather than disabled up front.
+
+Other new keys are defaults/QoL and were not tuned: `[ki.blast]` laser/spread/
+charged toggles and numbers, per-class `growth.potential.*` odds, `[world.sleep]`
+refill, `[world.moon] wish` / `onlyByWish`, `[versus.duels] healsAfter`,
+`[travel.*]` vehicle/lift keys and `[world.sound]`.
+
+Addon audit (no rebuilds, no source changes):
+
+- `dmzki` targets `KiAttackData.getActualCooldown` / `canUpgradeStat` /
+  `getConfiguredDamageMultiplier` / `getTotalUpgradeCount`; Zero's new
+  `KiAttackCostMixin` only hooks `getCalculatedCost`. No overlap.
+- `dmzformvitals` targets server `StatsEvents`; Zero's new client mixin uses
+  `ClientStatsEvents`. Separate classes.
+- `dmzkisensefix` (Overhaul `AccurateMobBattlePowerCalculator`),
+  `dmzflightmodeswap` / `dmzgroundflight` (`FlySkillEvent`, `NetworkHandler`),
+  `dmzlockonparty` (Sparking `SparkingLockOn`) and `dmzabsorbcap` (AP
+  `LoadoutManager`) are not touched by Zero 0.18.2.
+- Clean 0.18.2 launch: no mixin apply failures from any of the seven addons.
+- Zero's mixin count is now 59 server + 39 client (was 52 + 29).
+
+Reference note: `decompiled/dmzzero-0.18.0/` still describes 0.18.0. Any Zero
+formula quoted from it is "for 0.18.0" until that tree is refreshed.
+
+Retest: same level/form/boss — damage per cast and 60 s DPS for BLAST, SPREAD
+and CHARGED; one technique at full overcharge vs normal; sleep refill; one
+party boss fight with `dmzlockonparty 1.0.1`.
+
+Synced: `DMZ-Rebalance/config/dmzzero/server.toml` and this file.
+
+---
+
+## 49. Mutants: creation-only roll, independent chance, no legendary borrowing — dmzmutantrules 1.0.0
+
+Source: `mods/dmzmutantrules/`
+
+Problem: DragonMineZ rolls a mutant once at character creation, but also runs
+`MutantManager.runLottery` every `mutant.rollIntervalMinutes` (live 30 min,
+`playersPerRoll` 2, `chance` 0.2), so mutants could appear later. The creation
+roll also respected the global `maxHolders` cap (live 4), so after four holders
+no new character could roll. On top of that, `hasMutantLegendaryAccess` treated
+a full/active rage meter as a free legendary skill level, letting a mutant use
+legendary forms above their actual `legendaryforms` level (Sparking caps the
+borrow at levels 1–3).
+
+Changed:
+
+- `dmzmutantrules` mixin `NoMutantLotteryMixin` cancels
+  `MutantManager.runLottery`, so only the creation roll can grant mutant.
+- `IndependentCreationRollMixin` reimplements the creation roll without the
+  `maxHolders` check: every new character rolls `mutant.chance` independently.
+  Already-mutant or already-holder players are still skipped.
+- `NoLegendaryBorrowMixin` returns false from
+  `TransformationsHelper.hasMutantLegendaryAccess`, so mutants need the real
+  `legendaryforms` skill level. Rage, its power bonus, TP/mastery bonuses,
+  `keepMutantOnDeath` and the rest of the mutant kit are unchanged.
+- Config: `config/dmzmutantrules-common.toml`
+  - `mutant.rollOnlyOnCreation = true`
+  - `mutant.independentCreationRoll = true`
+  - `mutant.allowLegendaryBorrow = false`
+
+No changes to `dragonminez/general-server.json`; `keepMutantOnDeath` is already
+true.
+
+Built with JDK 17 against `libs/dragonminez-2.2.1.jar`; jar is
+`build/libs/dmzmutantrules-1.0.0.jar`, installed as
+`minecraft/mods/dmzmutantrules-1.0.0.jar`. Full restart required (new mod;
+`/reload` cannot load it).
+
+Retest: create several new characters and confirm each rolls independently at
+the configured chance; wait past 30 minutes and confirm no new mutant appears;
+confirm an existing mutant (or one granted via the effects command) cannot use a
+legendary form above their real `legendaryforms` level with a full rage meter,
+but can use forms they have actually unlocked. Confirm mutant still survives
+death.
+
+Synced: `DMZ-Rebalance/mods/dmzmutantrules/` and this file.
 
 ---
 

@@ -30,7 +30,7 @@ Build
    export PATH="$JAVA_HOME/bin:$PATH"
 3. Run:
    ./gradlew build --no-daemon
-4. The jar is in build/libs/dmzlockonparty-1.0.0.jar.
+4. The jar is in build/libs/dmzlockonparty-1.0.1.jar.
 
 Runtime
 -------

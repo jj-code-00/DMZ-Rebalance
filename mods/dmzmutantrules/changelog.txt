@@ -1,0 +1,6 @@
+1.0.0
+- Creation-only mutant rolls: the periodic lottery is cancelled.
+- Independent creation roll: each new character rolls the configured chance
+  without the global maxHolders cap for that roll.
+- Legendary borrowing disabled: mutants need the real legendaryforms skill
+  level; a full/active rage meter no longer grants a free level.
