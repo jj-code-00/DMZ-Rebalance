@@ -2473,6 +2473,148 @@ Retest:
 
 ---
 
+## 55. Custom race — Ventrue (2026-12-06)
+
+New sibling race `ventrue`, its race-exclusive class `prince`, and the
+`dmzventrue` addon that supplies the passive and the racial action.
+
+### Race files
+
+- `config/dragonminez/races/ventrue/stats.json` — new. `classes.race`:
+  - base `STR 1 / SKP 2 / RES 3 / VIT 2 / PWR 2 / ENE 3` (total 13)
+  - scaling: `STR 0.50`, `SKP 0.75`, `STM 0.80`, `DEF 0.50` (max 0.50),
+    `VIT 4.20` (max 4.20), `PWR 0.95`, `ENE 2.00`
+  - `baseHp5 4.9` / `hp5VitScaling 0.15`
+  - `baseEp5 5.9` / `ep5EneScaling 0.125`
+  - `baseSp5 9.5` / `sp5StmScaling 0.07`
+  - `tpCostMultiplier 1.0` / `tpGainMultiplier 1.0`
+  - Pre-created in the Overhaul separated shape so the first load does not
+    replace it with the generic 5/5/5/5/5/5 race default.
+
+- `config/dragonminez/races/ventrue/character.json` — new.
+  - `racialSkill = "ventrue"`, `customModel "human"`, `useVanillaSkin true`,
+    `defaultBodyType 1` (DragonMineZ human body; body type 0 remains the
+    player-skin option), `isLayered true`, human model scaling and body colours.
+  - Vampire accents only where they render: `defaultEye1Color #C2182A`,
+    `defaultEye2Color #5C0A10`, `defaultAuraColor #7A0A12`.
+  - `formSkillsCosts.bloodforms.prices = [24000, 48000, 72000, 110000, 180000]`.
+
+- `config/dragonminez/races/ventrue/forms/bloodforms.json` — new.
+  - `groupName = "bloodforms"`, `formType = "bloodforms"`.
+
+| Form | Skill level | STR | SKP | DEF | VIT | PWR | ENE | Energy drain | Health drain | Gate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Neonate | 1 | 1.8 | 2.4 | 2.8 | 2.6 | 2.2 | 1.0 | 0.8 | 0.0 | classic_saga:46 |
+| Ancilla | 2 | 2.6 | 3.6 | 4.2 | 3.8 | 3.0 | 1.0 | 1.0 | 0.0 | saiyan_saga:12 |
+| Elder | 3 | 4.5 | 6.5 | 8.0 | 7.0 | 5.5 | 1.0 | 1.3 | 0.4 | frieza_saga:10 |
+| Methuselah | 4 | 9.0 | 13.0 | 16.0 | 14.0 | 11.0 | 1.0 | 1.8 | 0.9 | buu_saga:35 |
+| Antediluvian | 5 | 13.0 | 18.0 | 22.0 | 20.0 | 15.0 | 1.0 | 2.8 | 1.2 | top_saga:36 |
+
+  - All forms: `maxCostMultiplier 0.5`, `maxStatsMultiplier 1.08/1.09/1.10/1.10/1.10`,
+    `formStackable false`, `transformationAnimation "transf.generic"`.
+
+- `config/dragonminez/classes/prince.json` — new, race-exclusive
+  (`exclusiveRaces ["ventrue"]`).
+  - Base `1/1/2/1/1/2`, small additive scaling, `tpGainMultiplier 0.1`.
+  - Passive: Resource, watches HP, at ≥90% HP grants +10% all outgoing damage
+    (`PassiveType 3`, `Type 1`, `Effect 3`, `Value 0.10`, `ResourceType 2`).
+
+- `config/dragonminez/skills.json` — added `"bloodforms"` to `formSkills`
+  and a `skills.bloodforms` entry with `costs: []` and
+  `allowedRaces: ["ventrue"]`. The first is required for the form-skill
+  purchase/level path; the second keeps the group out of other races' FORMS
+  menu.
+
+### Addon `dmzventrue` 1.0.0
+
+Source mirrored at `mods/dmzventrue/`. No mixins.
+
+- `VentrueRacialAbility` (DMZ `RacialRegistry`, id `ventrue`):
+  - Fortitude: incoming post-mitigation damage × 0.95.
+- `VentrueDominate` (Overhaul `CustomRacialSkillRegistry`, id `ventrue`):
+  - 20-tick charge, 8-block forward target, line of sight required.
+  - Stun 25 ticks, Weakness I 100 ticks, Glowing 100 ticks.
+  - Heals the Ventrue for 6% of max HP.
+  - 60 s cooldown, persisted across relog via `PersistentRacialCooldown`.
+  - No ki cost in v1.
+- Dependencies: `dragonminez [2.2.1,2.3.0)` and `dmzrevamp [2.2.4,2.3.0)`,
+  both `mandatory=true`, `ordering=AFTER`.
+
+### Integration notes
+
+- Overhaul will rewrite `ventrue/stats.json` into the separated `classes.race`
+  shape on load; the file is already in that shape, so the authored values are
+  retained.
+- Alternate Passives does not handle `ventrue`: it is not one of its six handled
+  skill ids and not in its foreign list, so AP contributes nothing to this race.
+- Sparking has no origin prologue or home planet for a custom race. The story
+  starts at Classic 1 and `Planets.homeOf` falls back to Earth; saga gates still
+  work.
+- Zero diet does not apply (Namekian/Majin only); normal food.
+- Form skill totals 434k TP for all five levels.
+
+### Build / install
+
+```bash
+cd mods/dmzventrue
+JAVA_HOME=<jdk17> ./gradlew build --no-daemon
+```
+
+Copy `build/libs/dmzventrue-1.0.0.jar` into `minecraft/mods/` and fully restart
+the game. `/dmzreload` reloads the race config but cannot load a new mod.
+
+### Retest
+
+1. Create a Ventrue; confirm the race appears in the carousel, the Prince class
+   is selectable and exclusive, and the stat screen shows the expected base.
+2. Buy `bloodforms` level 1; confirm Neonate unlocks, then level 5; confirm
+   Antediluvian is gated by `top_saga:36`.
+3. Use Dominate on a normal mob: 1 s charge, stun, Weakness, 6% heal, 60 s
+   cooldown that survives relog.
+4. Check a world boss: stun may be ignored; Weakness should still apply.
+5. Compare time-to-kill and damage taken against a Human and a Namekian at the
+   same level/form stage.
+
+---
+
+## 56. Ventrue appearance fix — DMZ human body, no tail (2026-12-06)
+
+Two first-launch bugs:
+
+1. **Saiyan tail on a race with `hasSaiyanTail: false`.**
+   Cause: base `BoneVisibilityHandler` treats any race that is not
+   human/namekian/majin and has no `customModel` as tailed. `customModel ""`
+   made `logicKey = "ventrue"`, so the unknown-race branch showed the tail.
+   Fix: `character.json → customModel: "" → "human"`. `logicKey` becomes
+   `"human"`, `isTaillessModel("human")` is true, and the tail is hidden.
+   `hasSaiyanTail` stays `false`.
+
+2. **Player skin instead of the DMZ human body.**
+   Cause: `defaultBodyType: 0` is the vanilla player-skin path.
+   Fix: `defaultBodyType: 0 → 1`, the DragonMineZ human body texture.
+   Body types 0 (player skin), 1 and 2 (DMZ human bodies) remain selectable.
+   `useVanillaSkin` stays `true`, so 0 is still an option; it is no longer the
+   default.
+
+Existing characters:
+
+- The tail disappears from the render logic as soon as the race config is
+  reloaded; no NBT change is needed.
+- Body type 0 is migrated to 1 once per player by `VentrueAppearanceFix`
+  (tag `dmzventrue_bodytype_migrated`) and synced. The migration does not run
+  again, so a later deliberate body-type choice is left alone.
+
+Addon rebuilt: `dmzventrue-1.0.0.jar` now includes `VentrueAppearanceFix`.
+
+Retest:
+
+1. New Ventrue: no tail, DMZ human body and face, red eye defaults.
+2. Existing Ventrue: relog; no tail, body becomes type 1 once.
+3. Change body type to 0/2 in customization; confirm 0 shows the player skin
+   only after re-selecting it, and it is not reset again.
+
+---
+
 ## Validation
 
 ```bash

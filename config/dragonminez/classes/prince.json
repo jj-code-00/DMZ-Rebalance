@@ -1,0 +1,46 @@
+{
+  "baseStats": {
+    "STR": 1,
+    "SKP": 1,
+    "RES": 2,
+    "VIT": 1,
+    "PWR": 1,
+    "ENE": 2
+  },
+  "statScaling": {
+    "STR_scaling": 0.1,
+    "SKP_scaling": 0.15,
+    "STM_scaling": 0.1,
+    "DEF_scaling": 0.1,
+    "DEF_scaling_max": 0.1,
+    "VIT_scaling": 0.5,
+    "VIT_scaling_max": 0.5,
+    "PWR_scaling": 0.1,
+    "ENE_scaling": 0.3
+  },
+  "baseHp5": 0.7,
+  "hp5VitScaling": 0.02,
+  "baseEp5": 1.0,
+  "ep5EneScaling": 0.02,
+  "baseSp5": -1.0,
+  "sp5StmScaling": -0.01,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.1,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "Custom Passive": true,
+      "PassiveType": 3,
+      "Type": 1,
+      "Effect": 3,
+      "Value": 0.1,
+      "ResourceType": 2
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Prince",
+  "displayColor": "#8B0000",
+  "exclusiveRaces": [
+    "ventrue"
+  ]
+}

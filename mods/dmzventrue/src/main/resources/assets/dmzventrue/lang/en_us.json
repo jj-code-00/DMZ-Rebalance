@@ -1,0 +1,19 @@
+{
+  "race.dragonminez.ventrue": "Ventrue",
+  "race.dragonminez.ventrue.desc": "Clan of kings. Dominant will, measured blood, and a beast held on a short leash.",
+  "race.dragonminez.ventrue.group.bloodforms": "Blood Forms",
+  "race.dragonminez.ventrue.form.bloodforms.neonate": "Neonate",
+  "race.dragonminez.ventrue.form.bloodforms.ancilla": "Ancilla",
+  "race.dragonminez.ventrue.form.bloodforms.elder": "Elder",
+  "race.dragonminez.ventrue.form.bloodforms.methuselah": "Methuselah",
+  "race.dragonminez.ventrue.form.bloodforms.antediluvian": "Antediluvian",
+  "class.dragonminez.prince": "Prince",
+  "class.dragonminez.prince.passive.desc": "While at 90% HP or higher, deal 10% more damage.",
+  "gui.action.dragonminez.racial.ventrue": "Dominate",
+  "skill.dragonminez.bloodforms": "Blood Forms",
+  "skill.dragonminez.racial_ventrue": "Dominate",
+  "skill.dragonminez.racial_ventrue.desc": "Command a target within 8 blocks: stun for 1.25s, weaken for 5s, and restore 6% of your max HP. 60s cooldown.",
+  "message.dmzventrue.cooldown": "Dominate is still recharging.",
+  "message.dmzventrue.no_target": "No valid target in front of you.",
+  "message.dmzventrue.success": "Dominate."
+}

@@ -1,0 +1,8 @@
+1.0.0
+- Initial Ventrue racial package.
+- Appearance: DMZ human body default (`customModel "human"`,
+  `defaultBodyType 1`); unknown-race tail fallback fixed; one-time body type
+  0 -> 1 migration for existing characters.
+- Passive Fortitude: 5% incoming post-mitigation damage reduction.
+- Active Dominate: 25-tick stun, Weakness I, Glowing, 6% max-HP heal,
+  60 s persistent cooldown, 20-tick charge, 8-block range.

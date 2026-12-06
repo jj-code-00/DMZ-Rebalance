@@ -1,0 +1,38 @@
+{
+  "configVersion": "2.2.1",
+  "classes": {
+    "race": {
+      "baseStats": {
+        "STR": 1,
+        "SKP": 2,
+        "RES": 3,
+        "VIT": 2,
+        "PWR": 2,
+        "ENE": 3
+      },
+      "statScaling": {
+        "STR_scaling": 0.5,
+        "SKP_scaling": 0.75,
+        "STM_scaling": 0.8,
+        "DEF_scaling": 0.5,
+        "DEF_scaling_max": 0.5,
+        "VIT_scaling": 4.2,
+        "VIT_scaling_max": 4.2,
+        "PWR_scaling": 0.95,
+        "ENE_scaling": 2.0
+      },
+      "baseHp5": 4.9,
+      "hp5VitScaling": 0.15,
+      "baseEp5": 5.9,
+      "ep5EneScaling": 0.125,
+      "baseSp5": 9.5,
+      "sp5StmScaling": 0.07,
+      "tpCostMultiplier": 1.0,
+      "tpGainMultiplier": 1.0,
+      "passive": {
+        "enabled": true,
+        "values": {}
+      }
+    }
+  }
+}
