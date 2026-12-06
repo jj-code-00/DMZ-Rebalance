@@ -2398,6 +2398,81 @@ around 30 % HP. Confirm damage output and ki sustain feel the same as before.
 
 ---
 
+## 54. Knockout — full health wakes the player (dmzko 1.0.0)
+
+Source: `mods/dmzko/` (common/server Forge 1.20.1 addon, v1.0.0, no mixins)
+Built jar: `build/libs/dmzko-1.0.0.jar` → installed as
+`minecraft/mods/dmzko-1.0.0.jar`.
+
+Problem: DragonMineZ's knocked-down state is a timer, not a health check. The
+uncurable `dragonminez:knockout` effect is driven by `Status.isKnockedDown()` and
+the `KnockdownDuration` cooldown, and is only cleared by
+`TickHandler.clearExpiredKnockdown()` when that cooldown reaches 0 or by an explicit
+`CombatEvent.releaseKnockdown()`. A Senzu bean heals to max through `StatsEvents`,
+but never touches the knockout, so the player lies at 100 % HP until the timer ends
+(10 s Zenkai drop, 30 s spar/friendly/Baba/Bio knockdown).
+
+Behaviour change (DragonMineZ 2.2.1 defaults → this addon):
+
+- A knocked-down player is woken the moment health reaches full.
+- Wake path is DMZ's own `CombatEvent.releaseKnockdown(player, data)`: clears
+  `isKnockedDown`, `KnockdownDuration`, `KnockdownInvulnerability`,
+  `ZenkaiKnockout` and the KO effect. `KnockdownInvulnerability` is removed too, so
+  the player is targetable again as soon as they stand.
+- Trigger paths: `LivingHealEvent` at `LOWEST` priority for `heal()` calls (senzu,
+  food, teammate heals) and a 10-tick safety scan for heals applied via
+  `setHealth()`.
+- World-boss knockouts are skipped: `WorldBossManager.isKnockedOut(player)` keeps the
+  raid lives/revive flow, and `WorldBossSession.enforceKnockouts` would otherwise
+  re-apply the knockout every tick. A normal knockdown (Zenkai/spar/Baba) inside a
+  boss fight still wakes at full health, because only the boss-entry knockout is
+  tracked as a participant knockout.
+- Capture knockdowns are skipped: Majin absorption / Namek assimilation knock the
+  target down without setting `KnockdownInvulnerability`, so requiring that marker
+  keeps an active capture from being escaped with a senzu.
+- Sparking story "party down" needs no special case: it blocks self-item use and
+  cancels non-system heals, and re-lays the player each tick.
+- Friendly/spar knockdowns, Zenkai drops, Baba temp-return knockouts, Bio
+  self-destruct recovery and non-lethal tournament knockouts can now be cut short
+  by any full heal. Tournament matches are already resolved when the knockout is
+  applied, so this does not change results.
+
+Config: generated `config/dmzko-common.toml` on first launch (common config, no
+existing file to migrate):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `knockout.enabled` | `true` | Master switch for full-health wake |
+| `knockout.includeWorldBosses` | `false` | Also clear world-boss knockouts (bypasses raid revives; not recommended) |
+| `knockout.includeCaptures` | `false` | Also free capture knockdowns (lets a senzu escape absorption/assimilation) |
+
+Version pin: `mods.toml` requires `dragonminez [2.2.1,2.3.0)`. The addon calls only
+public DMZ API (`StatsProvider`, `StatsCapability`, `Status`, `Cooldowns`,
+`CombatEvent.releaseKnockdown`, `WorldBossManager.isKnockedOut`), so no mixin and no
+refmap are involved. `libs/` is local-only and gitignored, like `dmzki`.
+
+Build (JDK 17; Prism's `java-runtime-gamma` works):
+
+```bash
+cd mods/dmzko
+JAVA_HOME=<jdk17> ./gradlew build
+```
+
+Full game restart required (new mod); `/reload` is not enough.
+
+Retest:
+
+1. Take a sparring/friendly knockdown at 1 HP, eat a Senzu bean — stand up
+   immediately, KO icon gone, and confirm you can be hit again at once.
+2. If Saiyan: take a lethal hit (Zenkai drop), eat a Senzu — stand up instead of
+   waiting the 10 s timer.
+3. Enter a world boss, get knocked out, eat a Senzu — stay knocked out until a
+   teammate revives you or the fight ends.
+4. Optional: knock a target down for Majin absorption / Namek assimilation and
+   confirm a Senzu does not free them mid-capture.
+
+---
+
 ## Validation
 
 ```bash
