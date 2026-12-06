@@ -2297,6 +2297,9 @@ Synced: `DMZ-Rebalance/config/majinabsorption/race_balance.json` and this file.
 
 ## 52. Open world — remove random encounters
 
+**Reverted by §63.** The random spawns are back; the HTC training log is filtered
+instead.
+
 File: `config/dmzsparking/openworld.toml` → `[zones]` and `[weeklyGoal]`
 
 | Key | Old | New |
@@ -3034,6 +3037,65 @@ Retest: pass a trial on Yardrat, then talk to Pybara again immediately (expect
 still feels like it paces anything at all, or whether `0` is the honest setting.
 
 Synced: `DMZ-Rebalance/config/dmzsparking/training.toml` and this file.
+
+---
+
+## 63. Open world — restore encounters; filter them out of HTC training (2026-12-06)
+
+Reverts §52 at the player's request: the random Sparking open-world packs are back.
+The HTC training-copy farm is addressed at the training log instead.
+
+File: `config/dmzsparking/openworld.toml`
+
+| Key | Old (§52) | New |
+|---|---|---|
+| `zones.encounterSeconds` | 0 | **45** |
+| `weeklyGoal.goals` | `["outposts=12", "bounties=40"]` | **`["encounters=200", "villains=30", "outposts=12", "bounties=40"]`** |
+
+The file now matches the Sparking defaults again, so
+`DMZ-Rebalance/config/dmzsparking/openworld.toml` was removed from the repo.
+
+New addon: `mods/dmzhtcfilter` 1.0.0, built to
+`minecraft/mods/dmzhtcfilter-1.0.0.jar`.
+
+How it works (no mixin, no Zero/Sparking compile dependency):
+
+- Sparking's `Foes.add` tags every open-world mob with the persistent key
+  `dmzsparking_openworld_foe`.
+- Zero's `Training.loggable` already refuses to log a mob carrying
+  `dmzzero_rival_shadow`.
+- The addon listens to `LivingDeathEvent` at `HIGHEST` and sets
+  `dmzzero_rival_shadow` on any dead mob that carries the Sparking key. Zero's
+  `Training.onKill` runs at `LOWEST`, so the kill never enters the training log.
+- On `PlayerLoggedInEvent` the addon reads `zones.list` from
+  `dmzsparking/openworld.toml` with NightConfig, collects the `foes` + `bosses`
+  entity ids from every zone line, and removes matching ids from the player's
+  `PlayerPersisted.dmzzero.trainingLog`. Existing saves are cleaned on next login.
+- Story bosses are not touched: they come from Zero's `sagaBosses` list
+  (completed quests), not the training log.
+
+Scope: the marker is shared by every `Foes.add` group, so this covers random
+packs, villains, outposts, bounties, and rematches — the broad option chosen by
+the player. The Sparking spawn system itself is untouched; those mobs still give
+their normal kill TP and open-world wage.
+
+Notes:
+
+- This is a custom addon, so a **full restart** is required. `/reload` will not
+  load it or reread the TOML.
+- The filter depends on two persistent-data keys: `dmzsparking_openworld_foe`
+  (Sparking 1.5.1) and `dmzzero_rival_shadow` (Zero 0.18.2). If either mod
+  renames them, the filter must be updated.
+- Built with JDK 17 (`java-runtime-gamma`) and ForgeGradle; the jar is
+  `dmzhtcfilter-1.0.0.jar`.
+
+Retest: in a rocky biome confirm packs/villains are back; kill one and open the
+HTC training menu — it should not appear in the `beaten` section. Confirm a
+completed story boss still appears in the saga section, old open-world log
+entries are gone after login, and the `encounters` / `villains` weekly goals
+progress again.
+
+Synced: `DMZ-Rebalance/mods/dmzhtcfilter/` and this file.
 
 ---
 

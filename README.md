@@ -23,6 +23,7 @@ mods/
   dmzdhgenfix/                  DMZ Distant Horizons Generation Fix source (Forge 1.20.1, client-only)
   dmzsensegate/                 DMZ Sense Gate source (Forge 1.20.1, common)
   dmzbetteritmenu/              DMZ Better IT Menu source (Forge 1.20.1, client-only)
+  dmzhtcfilter/                 DMZ HTC Filter source (Forge 1.20.1, common, no mixins)
 ```
 
 `config/` mirrors the instance's `minecraft/config/` tree, so it can be applied by
@@ -250,6 +251,33 @@ cd mods/dmzbetteritmenu
 ```
 
 The jar is written to `build/libs/dmzbetteritmenu-1.0.0.jar`. Copy it to
+`minecraft/mods/` and restart. Remove it to roll back.
+
+## HTC Training Filter (dmzhtcfilter)
+
+`mods/dmzhtcfilter/` is a common (server-side) Forge 1.20.1 addon with no mixins. It
+keeps Sparking's open-world foes out of Zero's HTC training-copy menu without removing
+the spawns themselves.
+
+- Sparking's `Foes.add` tags every open-world mob with `dmzsparking_openworld_foe`.
+- Zero's `Training.loggable` refuses to log a mob carrying `dmzzero_rival_shadow`.
+- The addon sets that key on a dead open-world foe at `LivingDeathEvent` HIGHEST,
+  before Zero's logger runs at LOWEST.
+- On login, it prunes matching entity ids from `PlayerPersisted.dmzzero.trainingLog`
+  using the current `[zones]` foes/bosses lists in `dmzsparking/openworld.toml`.
+- Story bosses come from `Training.sagaBosses`, so they stay available.
+
+This covers random packs, villains, outposts, bounties, and rematches (all `Foes.add`
+groups). It does not change Sparking's spawn or wage system.
+
+Build (JDK 17, Forge 47.4.28):
+
+```bash
+cd mods/dmzhtcfilter
+./gradlew build --no-daemon
+```
+
+The jar is written to `build/libs/dmzhtcfilter-1.0.0.jar`. Copy it to
 `minecraft/mods/` and restart. Remove it to roll back.
 
 ## Ki attack tuning

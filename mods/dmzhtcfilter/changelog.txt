@@ -1,0 +1,14 @@
+DMZ HTC Filter changelog
+========================
+
+1.0.0
+- Server-side Forge addon; no mixin.
+- Marks every Sparking open-world foe (persistent key
+  dmzsparking_openworld_foe) with dmzzero_rival_shadow at LivingDeathEvent
+  HIGHEST, before Zero's Training.onKill at LOWEST can log it.
+- Random packs, villains, outposts, bounties and rematches therefore never
+  enter the per-player HTC training-copy log.
+- On login, prunes existing trainingLog entries whose entity id appears in the
+  current dmzsparking/openworld.toml [zones] foes/bosses lists.
+- Story-boss entries from Zero's sagaBosses list are not touched.
+- Targets DMZ Zero 0.18.2 and DMZ Sparking 1.5.1 on Forge 1.20.1 / 47.4.28.
