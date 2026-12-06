@@ -1,6 +1,33 @@
 DMZ Fleshborn changelog
 ========================
 
+0.1.5
+- Removed the `fleshborn_assimilation` racial strike and its technique,
+  auto-grant, mixin, 1 HP clamp, lang keys, and `customStrikeAttacks.json` /
+  `techniques.json` entries.
+- Unified the finisher gate for mobs and players: target must be at or below
+  10% HP OR within two punches (2x melee damage), plus the existing 2.0x BP
+  ceiling.
+- Players keep the 0.5x BP floor and the 30-minute per-target cooldown.
+- Replaced `player.targetHpThreshold` with the shared `targetHpThreshold` and
+  added `punchKillCount`.
+
+0.1.4
+- Interrupted strikes now still attempt assimilation at the point of
+  interruption. This fixes the "target stuck at 1 HP, no absorption" case when
+  the player is stunned, knocked down, parried, or the strike is otherwise
+  interrupted before the final hit.
+- Added diagnostic logging for strike fire/finish and assimilation rejection
+  reasons.
+
+0.1.3
+- New racial strike `fleshborn_assimilation`, auto-granted to Fleshborn and
+  unlocked in the technique menu (not auto-equipped).
+- The strike's own killing blow is capped to leave 1 HP; at strike end the
+  target is assimilated if it is at or below 15% HP and within 2.0x BP.
+- Shared assimilation cooldown, 15% HP, 2.0x BP ceiling, and NPC protection.
+- New `customStrikeAttacks.json` / `techniques.json` entries and lang keys.
+
 0.1.2
 - Absorption is now a 15% HP finisher for players and mobs.
 - Added a 2.0x battle-power ceiling; players keep the 0.5x anti-farm floor.

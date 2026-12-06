@@ -3099,6 +3099,173 @@ Synced: `DMZ-Rebalance/mods/dmzhtcfilter/` and this file.
 
 ---
 
+## 64. Fleshborn assimilation gate — dmzfleshborn 0.1.5 (2026-12-06)
+
+0.1.5 removes the `fleshborn_assimilation` racial strike entirely and replaces
+the old percentage-only HP gate with a shared finisher check for mobs and
+players.
+
+### Removed
+
+- `FleshbornStrike`, `StrikeAttackHandlerEndMixin`, strike template
+  registration, auto-grant/removal, pending-target tracking, 1 HP clamp, and
+  diagnostic strike logging.
+- `StrikeAttacks.fleshborn_assimilation` from
+  `config/dmzrevamp/customStrikeAttacks.json` and
+  `config/dragonminez/techniques.json`.
+- `technique.dmzfleshborn.fleshborn_assimilation` lang keys.
+
+### New assimilation gate
+
+For both mobs and players:
+
+```text
+eligible = currentHP <= maxHP x 0.10
+           OR
+           currentHP <= getMeleeDamage() x 2.0
+```
+
+- `getMeleeDamage()` is the same value a normal punch uses (STR scaling, form,
+  Power Release, weapon attribute).
+- Weak targets can be consumed at full HP if two punches would already kill
+  them; stronger targets must be broken down to under 10% or two-punch range.
+- The BP ceiling is still **2.0x** the Fleshborn's BP.
+- Players keep the **0.5x** BP floor and the **30-minute** per-target cooldown.
+- Protected living-world NPCs, masters, punch machines, world bosses, party
+  members, the 12 s cooldown, and the 60-use/decay/cap rules are unchanged.
+
+### Config
+
+`config/dmzfleshborn/biomass.json`:
+
+- `targetHpThreshold: 0.15 → 0.10`
+- `punchKillCount: 2.0` (new)
+- `player.targetHpThreshold` removed (shared top-level value is used)
+- `player.minBattlePowerRatio 0.5` and `player.perTargetCooldownSeconds 1800`
+  retained
+
+The rejection message now reads “The target must be below 10% HP or within two
+punches.”
+
+### Retest
+
+1. Full-HP weak mob where two punches would kill: instant assimilation.
+2. Full-HP stronger mob: rejected until it is at or below 10% or within two
+   punches.
+3. The old `fleshborn_assimilation` technique is gone from the technique menu.
+4. Player PvP: still requires the 0.5–2.0x BP window, the same 10%/two-punch HP
+   gate, and the 30-minute per-target cooldown.
+5. Protected NPCs, masters, punch machines, world bosses, and party members are
+   still rejected.
+
+---
+
+## 65. Quitting after a fight no longer kills you — combat logout off (2026-12-06)
+
+File: `config/dragonminez/combat.json`
+
+| Key | Old | New |
+|---|---|---|
+| `killPlayersOnCombatLogout` | `true` | `false` |
+
+Reason: leaving the game after fighting killed the player. DragonMineZ sets an
+internal `CombatTimer` cooldown — 200 ticks (10 s) on a player who lands a hit on
+another player, 120 ticks (6 s) on a player hit by another player — and then kills
+the player on logout while that cooldown is running
+(`common/events/ForgeCommonEvents.java:290`, checked again on login at `:264`,
+timers set in `server/events/players/combat/CombatEvent.java:358/:434`). The kill
+is a `player.kill()`, so there is no warning and no death message that points at it.
+
+There is no config key for the cooldown length, so the flag is the only lever. It
+was the only logout-kill found anywhere in the pack: a scan of every jar in
+`mods/` for classes that both handle `PlayerLoggedOutEvent` and call the player
+kill method matched only `dragonminez-2.2.1.jar` (`ForgeCommonEvents`, `TickHandler`).
+
+Side effects: none on damage, HP, forms, mitigation, drains or PvP rewards. The
+anti-combat-log punishment is gone, but disconnects are still handled where it
+matters — DMZ Zero's duels record a `LOGGED_OUT` loss, Sparking's arena eliminates
+the disconnected side, and Sparking's story `PartyDown` already removed this timer
+so downed players were spared.
+
+### Retest
+
+1. Fight anything, then quit within ~10 s of the last hit.
+2. Rejoin: alive, at the same place, no death screen, no Otherworld trip.
+3. Fight again, hit another player (duel/spar), quit immediately: still alive on
+   rejoin, and the duel/arena still books the disconnect as a loss.
+
+Restart (or rejoin the world) for the config to reload.
+
+---
+
+## 66. Character slots raised to 8; per-character persistent data fixed — dmzslotspersistfix 1.0.0 (2026-12-06)
+
+### 66.1 Character slot limit
+
+File: `config/dmzcharacterslots/config.json`
+
+| Key | Old | New |
+|---|---|---|
+| `defaultMaxSlots` | `2` | `8` |
+| `groupMaxSlots.vip` | `3` | `10` |
+| `groupMaxSlots.vip+` | `5` | `12` |
+
+Reason: the pack only had two character slots. LuckPerms is not installed, so
+`defaultMaxSlots` is the effective limit; the group values were raised so they
+stay useful if LuckPerms is ever added. Apply with `/dmzchar reload` (permission
+level 2); no restart needed. Existing characters are untouched.
+
+### 66.2 Persistent data leak on character switch
+
+New addon: `mods/dmzslotspersistfix` 1.0.0 (source mirrored under
+`DMZ-Rebalance/mods/dmzslotspersistfix`, jar copied to `minecraft/mods/`).
+
+Problem: DMZ Character Slots snapshots the whole player with
+`ServerPlayer#saveWithoutId` and restores it with `ServerPlayer#load`. Forge's
+`load` only replaces a player's persistent data when the saved tag contains
+`ForgeData`. A brand-new character's blank snapshot has no `ForgeData`, so the
+previous character's persistent data survived the restore and was then saved
+into the new character.
+
+Observed: every character on one account carried the same
+`ForgeData.dmzsparking_gravity` (`value: 10.0`, `gameTime: 192684`) and the same
+meditation counters, even characters created days apart. This affects gravity
+mastery, meditation, absorption, Zero forms and custom addon counters
+(`dmzfleshborn_*`), not just gravity.
+
+Fix: a mixin on
+`com.inmopx.dmzcharacterslots.snapshot.PlayerSnapshotService#restore` clears the
+live player's persistent data at `HEAD`. `load` then installs the target
+snapshot's `ForgeData` when it has one, and a blank character starts clean.
+`require = 1` makes a future Character Slots update fail loudly instead of
+silently reintroducing the leak.
+
+Migration: the fix only prevents new leaks. Characters that already inherited a
+value keep it in their snapshot. Reset a polluted character in game while it is
+active, for example:
+
+```
+/dmzsparking gravity mastery @s 1
+```
+
+In the current `world` save, Plagu (Majin, oldest character) keeps its
+legitimate 10 g; Gooby (Fleshborn) inherited it and should be reset.
+
+Full game restart required for the new mod. `/dmzchar reload` only reloads the
+slot limit.
+
+### Retest
+
+1. `/dmzchar list`; create characters up to 8.
+2. Create a brand-new character: `/dmzsparking gravity status @s` starts at
+   1 g, not the previous character's level.
+3. Train one gravity stage on character A, switch to B and back: A keeps its
+   value, B does not inherit it.
+4. Repeat for meditation/absorption if desired — the fix is generic persistent
+   data, not a gravity special case.
+
+---
+
 ## Validation
 
 ```bash

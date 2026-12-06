@@ -1,0 +1,6 @@
+1.0.0
+-----
+- First release.
+- Clear the live player's Forge persistent data before DMZ Character Slots
+  restores a character snapshot, so new characters no longer inherit the
+  previous character's gravity mastery, meditation, absorption or addon data.

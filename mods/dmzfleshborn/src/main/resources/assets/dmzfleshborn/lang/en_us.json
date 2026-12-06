@@ -16,7 +16,7 @@
   "skill.dragonminez.racial_biomass.desc": "Consume a living target to absorb its biomass. Gain permanent stats, form mastery, and stored biomass. Player targets must be weakened first. Hold Descend (Alt + Action by default) while the racial action is selected to summon a Fleshbeat.",
   "gui.action.dragonminez.racial.biomass": "Assimilation",
   "message.dmzfleshborn.no_target": "No living target close enough.",
-  "message.dmzfleshborn.too_healthy": "The target must be below %s%% HP to be consumed.",
+  "message.dmzfleshborn.too_healthy": "The target must be below %s%% HP or within %s punches.",
   "message.dmzfleshborn.friendly": "You cannot consume an ally.",
   "message.dmzfleshborn.too_weak": "The target's battle power is too low to learn anything.",
   "message.dmzfleshborn.limit": "Your biomass has reached its limit.",

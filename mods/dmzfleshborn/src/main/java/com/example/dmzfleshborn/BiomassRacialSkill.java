@@ -70,6 +70,18 @@ public class BiomassRacialSkill implements CustomRacialSkill {
     }
 
     private static void assimilate(ServerPlayer player, StatsData data) {
+        LivingEntity target = findTarget(player);
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("message.dmzfleshborn.no_target"), true);
+            return;
+        }
+        tryAssimilate(player, data, target);
+    }
+
+    public static void tryAssimilate(ServerPlayer player, StatsData data, LivingEntity target) {
+        if (target == null) {
+            return;
+        }
         BiomassConfig cfg = BiomassConfig.get();
         if (!cfg.enabled) {
             return;
@@ -81,37 +93,39 @@ public class BiomassRacialSkill implements CustomRacialSkill {
         }
 
         if (PersistentRacialCooldown.isActive(player, data, COOLDOWN, LAST_USE_TAG, cfg.cooldownSeconds)) {
+            reject(player, target, "cooldown");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.cooldown"), true);
             return;
         }
 
-        LivingEntity target = findTarget(player);
-        if (target == null) {
-            player.displayClientMessage(Component.translatable("message.dmzfleshborn.no_target"), true);
-            return;
-        }
         if (target == player || target instanceof MastersEntity || target instanceof PunchMachineEntity
                 || target instanceof WorldBossEntity) {
+            reject(player, target, "invalid_target");
             return;
         }
         if (TargetHelper.getRelation(player, target) == TargetHelper.Relation.FRIENDLY) {
+            reject(player, target, "friendly");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.friendly"), true);
             return;
         }
         if (!(target instanceof ServerPlayer) && isProtectedTarget(target, cfg)) {
+            reject(player, target, "protected");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.protected_target"), true);
             return;
         }
 
-        boolean isPlayerTarget = target instanceof ServerPlayer;
-        double threshold = isPlayerTarget
-                ? cfg.player.targetHpThreshold
-                : cfg.targetHpThreshold;
-        if (target.getHealth() > target.getMaxHealth() * threshold) {
+        double health = target.getHealth();
+        boolean percent = health <= target.getMaxHealth() * cfg.targetHpThreshold;
+        double punchDamage = data.getMeleeDamage();
+        boolean twoPunch = cfg.punchKillCount > 0.0D && punchDamage > 0.0D
+                && health <= punchDamage * cfg.punchKillCount;
+        if (!percent && !twoPunch) {
+            reject(player, target, "too_healthy");
             player.displayClientMessage(
                     Component.translatable(
                             "message.dmzfleshborn.too_healthy",
-                            Math.round(threshold * 100.0D)
+                            Math.round(cfg.targetHpThreshold * 100.0D),
+                            String.format("%.1f", cfg.punchKillCount)
                     ),
                     true
             );
@@ -120,11 +134,13 @@ public class BiomassRacialSkill implements CustomRacialSkill {
 
         int uses = BiomassData.getUses(player);
         if (uses >= cfg.maxUses) {
+            reject(player, target, "limit");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.limit"), true);
             return;
         }
         double efficiency = Math.max(0.0D, 1.0D - uses * cfg.decayPerUse);
         if (efficiency <= 0.0D) {
+            reject(player, target, "limit");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.limit"), true);
             return;
         }
@@ -142,6 +158,7 @@ public class BiomassRacialSkill implements CustomRacialSkill {
             }
             targetCooldownKey = TARGET_COOLDOWN_PREFIX + targetPlayer.getUUID();
             if (data.getCooldowns().getCooldown(targetCooldownKey) > 0) {
+                reject(player, target, "player_cooldown");
                 player.displayClientMessage(Component.translatable("message.dmzfleshborn.player_cooldown"), true);
                 return;
             }
@@ -151,10 +168,12 @@ public class BiomassRacialSkill implements CustomRacialSkill {
                     ? 0.0D
                     : CustomBattlePowerCalculator.calculateFinitePlayerBattlePower(targetData);
             if (myBp > 0.0D && targetBp < myBp * pcfg.minBattlePowerRatio) {
+                reject(player, target, "too_weak");
                 player.displayClientMessage(Component.translatable("message.dmzfleshborn.too_weak"), true);
                 return;
             }
             if (myBp > 0.0D && targetBp > myBp * cfg.maxTargetBpRatio) {
+                reject(player, target, "too_strong");
                 player.displayClientMessage(Component.translatable("message.dmzfleshborn.too_strong"), true);
                 return;
             }
@@ -165,12 +184,14 @@ public class BiomassRacialSkill implements CustomRacialSkill {
             double myBp = CustomBattlePowerCalculator.calculateFinitePlayerBattlePower(data);
             double targetBp = mobBattlePower(target);
             if (myBp > 0.0D && targetBp > myBp * cfg.maxTargetBpRatio) {
+                reject(player, target, "too_strong");
                 player.displayClientMessage(Component.translatable("message.dmzfleshborn.too_strong"), true);
                 return;
             }
         }
 
         if (!hasRoom(data, cfg)) {
+            reject(player, target, "no_room");
             player.displayClientMessage(Component.translatable("message.dmzfleshborn.limit"), true);
             return;
         }
@@ -182,6 +203,7 @@ public class BiomassRacialSkill implements CustomRacialSkill {
                 targetPlayer.kill();
             }
             if (targetPlayer.isAlive()) {
+                reject(player, target, "kill_failed");
                 player.displayClientMessage(Component.translatable("message.dmzfleshborn.failed"), true);
                 return;
             }
@@ -271,6 +293,17 @@ public class BiomassRacialSkill implements CustomRacialSkill {
             }
         }
         return false;
+    }
+
+    private static void reject(ServerPlayer player, LivingEntity target, String reason) {
+        DmzFleshborn.LOGGER.info(
+                "[Fleshborn] reject {} player={} target={} hp={}/{}",
+                reason,
+                player == null ? "-" : player.getName().getString(),
+                target == null ? "-" : target.getName().getString(),
+                target == null ? 0.0F : target.getHealth(),
+                target == null ? 0.0F : target.getMaxHealth()
+        );
     }
 
     private static boolean isProtectedTarget(LivingEntity target, BiomassConfig cfg) {

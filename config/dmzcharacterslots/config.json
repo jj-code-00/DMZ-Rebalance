@@ -1,0 +1,8 @@
+{
+  "defaultMaxSlots": 8,
+  "groupMaxSlots": {
+    "vip": 10,
+    "vip+": 12
+  },
+  "autoTakeOverForeignStorage": false
+}

@@ -1,5 +1,5 @@
 {
-  "configVersion": "1.1.0",
+  "configVersion": "1.2.0",
   "enabled": true,
   "chargeTicks": 20,
   "cooldownSeconds": 12,
@@ -8,7 +8,7 @@
   "decayPerUse": 0.02,
   "maxUses": 60,
   "maxBonusBaseStatRatio": 1.0,
-  "targetHpThreshold": 0.15,
+  "targetHpThreshold": 0.1,
   "masteryPerAssimilation": 2.0,
   "alphaRequiredUses": 50,
   "boostedStats": [
@@ -22,7 +22,6 @@
     "enabled": true,
     "healRatio": 0.1,
     "statCopyRatio": 0.015,
-    "targetHpThreshold": 0.15,
     "minBattlePowerRatio": 0.5,
     "perTargetCooldownSeconds": 1800,
     "biomassGain": 2
@@ -68,5 +67,6 @@
       "dragonminez:demon_villager",
       "dragonminez:time_patroller"
     ]
-  }
+  },
+  "punchKillCount": 2.0
 }

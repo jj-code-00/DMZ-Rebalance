@@ -16,7 +16,7 @@ public final class BiomassConfig {
     private static final Path PATH = FMLPaths.CONFIGDIR.get().resolve("dmzfleshborn").resolve("biomass.json");
     private static volatile BiomassConfig instance = new BiomassConfig();
 
-    public String configVersion = "1.1.0";
+    public String configVersion = "1.2.0";
     public boolean enabled = true;
     public int chargeTicks = 20;
     public int cooldownSeconds = 12;
@@ -25,7 +25,8 @@ public final class BiomassConfig {
     public double decayPerUse = 0.02;
     public int maxUses = 60;
     public double maxBonusBaseStatRatio = 1.0;
-    public double targetHpThreshold = 0.15;
+    public double targetHpThreshold = 0.10;
+    public double punchKillCount = 2.0;
     public double maxTargetBpRatio = 2.0;
     public double masteryPerAssimilation = 2.0;
     public int alphaRequiredUses = 50;
@@ -41,7 +42,6 @@ public final class BiomassConfig {
         public boolean enabled = true;
         public double healRatio = 0.10;
         public double statCopyRatio = 0.015;
-        public double targetHpThreshold = 0.15;
         public double minBattlePowerRatio = 0.50;
         public int perTargetCooldownSeconds = 1800;
         public int biomassGain = 2;
@@ -150,13 +150,13 @@ public final class BiomassConfig {
         maxUses = clamp(maxUses, 1, 10_000);
         maxBonusBaseStatRatio = clamp(maxBonusBaseStatRatio, 0.05, 10.0);
         targetHpThreshold = clamp01(targetHpThreshold);
+        punchKillCount = clamp(punchKillCount, 0.0, 10.0);
         maxTargetBpRatio = clamp(maxTargetBpRatio, 0.1, 100.0);
         masteryPerAssimilation = clamp(masteryPerAssimilation, 0.0, 100.0);
         alphaRequiredUses = clamp(alphaRequiredUses, 0, 10_000);
 
         player.healRatio = clamp01(player.healRatio);
         player.statCopyRatio = clamp01(player.statCopyRatio);
-        player.targetHpThreshold = clamp01(player.targetHpThreshold);
         player.minBattlePowerRatio = clamp(player.minBattlePowerRatio, 0.0, 100.0);
         player.perTargetCooldownSeconds = clamp(player.perTargetCooldownSeconds, 0, 86_400);
         player.biomassGain = clamp(player.biomassGain, 0, 100);

@@ -4,7 +4,7 @@
   "blockStaminaCost": 0.125,
   "knockdownDurationSeconds": 30,
   "baselineFormDrain": 20,
-  "killPlayersOnCombatLogout": true,
+  "killPlayersOnCombatLogout": false,
   "kiProtectionMitigationPerLevel": 0.025,
   "kiProtectionCostRatio": 0.15,
   "kiInfusionDamagePerLevel": 0.025,

@@ -1,6 +1,7 @@
 package com.example.dmzfleshborn;
 
 import com.dragonminez.common.network.NetworkHandler;
+import com.dragonminez.common.network.S2C.ProgressionSyncS2C;
 import com.dragonminez.common.network.S2C.StatsSyncS2C;
 import com.dragonminez.common.stats.StatsCapability;
 import com.dragonminez.common.stats.StatsData;
@@ -43,6 +44,7 @@ public final class BiomassEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             BiomassData.setLastConsume(player, System.currentTimeMillis());
             updateBiomassBonus(player);
+            removeLegacyStrike(player);
             BiomassStateS2C.send(player);
         }
     }
@@ -62,6 +64,7 @@ public final class BiomassEvents {
             BiomassData.copy(oldPlayer, newPlayer);
             BiomassData.setLastConsume(newPlayer, System.currentTimeMillis());
             updateBiomassBonus(newPlayer);
+            removeLegacyStrike(newPlayer);
             BiomassStateS2C.send(newPlayer);
         }
     }
@@ -193,6 +196,14 @@ public final class BiomassEvents {
         }
 
         NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
+    }
+
+    private static void removeLegacyStrike(ServerPlayer player) {
+        StatsData data = stats(player);
+        if (data != null && data.getTechniques().getUnlockedTechniques().containsKey("fleshborn_assimilation")) {
+            data.getTechniques().removeTechnique("fleshborn_assimilation");
+            NetworkHandler.sendToTrackingEntityAndSelf(new ProgressionSyncS2C(player), player);
+        }
     }
 
     public static StatsData stats(ServerPlayer player) {

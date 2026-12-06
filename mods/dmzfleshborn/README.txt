@@ -10,8 +10,11 @@ What it adds
   - Normal use: assimilate a living target within 3 blocks.
   - Descend + use (Alt + Action by default): summon a Fleshbeat from stored biomass.
 - Permanent assimilation growth, capped and decayed per use.
-- Assimilation is a finisher: targets must be at or below 15% HP and within
-  2.0x the Fleshborn's battle power.
+- Assimilation is a finisher: targets must be at or below 10% HP **or** within
+  two punches (2x the Fleshborn's melee damage), and within 2.0x battle power.
+  This applies to both mobs and players.
+- Players additionally need at least 0.5x the Fleshborn's battle power and are
+  limited by a 30-minute per-target cooldown.
 - Living-world NPCs (residents, fighters, companions, quest NPCs, traders,
   villagers, passive animals) are protected from assimilation.
 - Per-active-form mastery from assimilation.
@@ -34,7 +37,7 @@ Build
    export PATH="$JAVA_HOME/bin:$PATH"
 3. Run:
    ./gradlew build --offline --no-daemon
-4. The jar is in build/libs/dmzfleshborn-0.1.2.jar.
+4. The jar is in build/libs/dmzfleshborn-0.1.5.jar.
 
 Runtime
 -------
