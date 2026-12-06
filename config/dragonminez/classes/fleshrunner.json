@@ -1,0 +1,47 @@
+{
+  "baseStats": {
+    "STR": 5,
+    "SKP": 3,
+    "RES": 1,
+    "VIT": 1,
+    "PWR": 1,
+    "ENE": 1
+  },
+  "statScaling": {
+    "STR_scaling": 1.0625,
+    "SKP_scaling": 0.7,
+    "STM_scaling": 1.2,
+    "DEF_scaling": 0.325,
+    "DEF_scaling_max": 0.325,
+    "VIT_scaling": 4.025,
+    "VIT_scaling_max": 4.025,
+    "PWR_scaling": 0.6,
+    "ENE_scaling": 1.1
+  },
+  "baseHp5": 1.4,
+  "hp5VitScaling": 0.0525,
+  "baseEp5": -1.55,
+  "ep5EneScaling": -0.0262,
+  "baseSp5": 2.5,
+  "sp5StmScaling": 0.04,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.0,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "Custom Passive": true,
+      "PassiveType": 2,
+      "Type": 1,
+      "Effect": 5,
+      "MaxStacks": 5,
+      "StackTime": 100,
+      "MaxValue": 0.15
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Runner",
+  "displayColor": "#7CFF4D",
+  "exclusiveRaces": [
+    "fleshborn"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "configVersion": "1.1.0",
+  "enabled": true,
+  "chargeTicks": 20,
+  "cooldownSeconds": 12,
+  "healRatio": 0.15,
+  "statCopyRatio": 0.04,
+  "decayPerUse": 0.02,
+  "maxUses": 60,
+  "maxBonusBaseStatRatio": 1.0,
+  "targetHpThreshold": 0.15,
+  "masteryPerAssimilation": 2.0,
+  "alphaRequiredUses": 50,
+  "boostedStats": [
+    "STR",
+    "SKP",
+    "PWR",
+    "DEF",
+    "STM"
+  ],
+  "player": {
+    "enabled": true,
+    "healRatio": 0.1,
+    "statCopyRatio": 0.015,
+    "targetHpThreshold": 0.15,
+    "minBattlePowerRatio": 0.5,
+    "perTargetCooldownSeconds": 1800,
+    "biomassGain": 2
+  },
+  "biomass": {
+    "max": 9,
+    "meleePerPoint": 0.01,
+    "damageReductionPerPoint": 0.005,
+    "regenPerPointPerSecond": 0.0005,
+    "hungerSeconds": 300,
+    "starvePenaltySeconds": 30,
+    "weaknessAmplifier": 0
+  },
+  "resilience": {
+    "enabled": true,
+    "damageReduction": 0.1,
+    "durationSeconds": 60
+  },
+  "fleshbeats": {
+    "enabled": true,
+    "biomassCost": 3,
+    "max": 2,
+    "baseStatRatio": 0.2,
+    "statRatioPerBiomass": 0.02,
+    "ownerPenalty": 0.1,
+    "cooldownSeconds": 60,
+    "lifetimeSeconds": 120
+  },
+  "maxTargetBpRatio": 2.0,
+  "protectedTargets": {
+    "protectPassiveMobs": true,
+    "protectMerchants": true,
+    "protectResidentTag": true,
+    "entityIds": [
+      "dmzsparking:saiyan_resident",
+      "dmzsparking:namek_resident",
+      "dmzsparking:fighter",
+      "dmzsparking:companion",
+      "dragonminez:quest_npc",
+      "dragonminez:namek_trader",
+      "dragonminez:namek_warrior",
+      "dragonminez:cc_namekian",
+      "dragonminez:demon_villager",
+      "dragonminez:time_patroller"
+    ]
+  }
+}

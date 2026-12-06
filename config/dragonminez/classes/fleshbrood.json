@@ -1,0 +1,44 @@
+{
+  "baseStats": {
+    "STR": 0,
+    "SKP": 2,
+    "RES": 1,
+    "VIT": 0,
+    "PWR": 4,
+    "ENE": 5
+  },
+  "statScaling": {
+    "STR_scaling": 0.375,
+    "SKP_scaling": 0.7,
+    "STM_scaling": 0.9,
+    "DEF_scaling": 0.39,
+    "DEF_scaling_max": 0.39,
+    "VIT_scaling": 5.25,
+    "VIT_scaling_max": 5.25,
+    "PWR_scaling": 1.125,
+    "ENE_scaling": 1.85
+  },
+  "baseHp5": -2.975,
+  "hp5VitScaling": -0.105,
+  "baseEp5": 6.45,
+  "ep5EneScaling": 0.0233,
+  "baseSp5": 5.55,
+  "sp5StmScaling": 0.025,
+  "tpCostMultiplier": -0.1,
+  "tpGainMultiplier": 0.25,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "Custom Passive": true,
+      "PassiveType": 1,
+      "Effect": 8,
+      "Value": 0.2
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Brood",
+  "displayColor": "#FF6B4D",
+  "exclusiveRaces": [
+    "fleshborn"
+  ]
+}

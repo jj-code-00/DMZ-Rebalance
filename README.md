@@ -20,6 +20,9 @@ mods/
   dmzkisensefix/                DMZ Ki Sense Fix source (Forge 1.20.1, client-only)
   dmzgroundflight/              DMZ Ground Flight source (Forge 1.20.1, client-only)
   dmzflightmodeswap/            DMZ Flight Mode Swap source (Forge 1.20.1, client-only)
+  dmzdhgenfix/                  DMZ Distant Horizons Generation Fix source (Forge 1.20.1, client-only)
+  dmzsensegate/                 DMZ Sense Gate source (Forge 1.20.1, common)
+  dmzbetteritmenu/              DMZ Better IT Menu source (Forge 1.20.1, client-only)
 ```
 
 `config/` mirrors the instance's `minecraft/config/` tree, so it can be applied by
@@ -85,6 +88,35 @@ cd mods/dmzflightmodeswap
 
 The jar is written to `build/libs/dmzflightmodeswap-1.1.0.jar`. Copy it to
 `minecraft/mods/` and restart. Remove it to roll back.
+
+## Sense Gate (dmzsensegate)
+
+`mods/dmzsensegate/` is a common Forge 1.20.1 mixin addon, server-side logic. DMZ Zero
+only uses DragonMineZ's `kisense` skill to double its sense range, so it sends its
+"You feel an immense power to the east" chat lines, screen-edge arrows and heartbeat
+sound to players who do not have Ki Sense. The addon cancels
+`com.dmzzero.sense.PowerSense.notify` and `com.dmzzero.sense.KamiWatch.tick` for
+receivers whose `kisense` level is 0.
+
+No config keys: the gate is a flat "kisense level > 0". Scouter spike alerts and the
+client `[client] marker` toggle are untouched.
+
+Build (JDK 17, Forge 47.4.28):
+
+```bash
+cd mods/dmzsensegate
+./gradlew build --no-daemon
+```
+
+The mixin annotation processor needs `dragonminez-2.2.1.jar` and `dmzzero-0.18.2.jar`
+in `./libs`; both are local build inputs and are not committed. The jar is written to
+`build/libs/dmzsensegate-1.0.0.jar`. Copy it to `minecraft/mods/` and restart. Remove
+it to roll back.
+
+Both mixin targets are declared with `require = 0` and the config uses
+`"required": false`, so a DMZ Zero update that moves those methods loses the gate
+with a log line instead of crashing. Re-verify the descriptors against the new
+`dmzzero` jar after any Zero update.
 
 ## Ki Cooldown (dmzki)
 
@@ -155,6 +187,70 @@ The mixin annotation processor needs `dragonminez-2.2.1.jar` in `./libs`; that
 jar is a local build input and is not committed. The jar is written to
 `build/libs/dmzmutantrules-1.0.0.jar`. Copy it to `minecraft/mods/` and restart.
 Remove it to roll back.
+
+## Distant Horizons Generation Fix (dmzdhgenfix)
+
+`mods/dmzdhgenfix/` is a client-only Forge 1.20.1 addon (no mixins). DMZ Sparking's
+`DistantHorizonsView` disables Distant Horizons' rendering and distant generation in
+`dmzsparking:space` and `dmzsparking:ship_interiors`, then calls `clearValue()` on exit.
+That restores the config without firing the change event DH needs, so the distant
+generator stays stopped for the rest of the session on every planet. The addon waits
+until the player has left those dimensions and then performs the same
+DISABLED → configured plan transition the DH config screen performs by hand.
+
+It reads the player's real plan from `config/DistantHorizons.toml`; if that is
+`DISABLED` the addon does nothing. It never acts while inside space or a ship interior
+and does not touch DH rendering. All DH calls are reflective, so the addon has no
+compile-time dependency on Distant Horizons and disables itself if the API changes.
+
+Build (JDK 17, Forge 47.4.28):
+
+```bash
+cd mods/dmzdhgenfix
+./gradlew build --no-daemon
+```
+
+The jar is written to `build/libs/dmzdhgenfix-1.0.0.jar`. Copy it to
+`minecraft/mods/` and restart. Remove it to roll back.
+
+## Better IT Menu (dmzbetteritmenu)
+
+`mods/dmzbetteritmenu/` is a client-only Forge 1.20.1 addon (no mixins). DMZ Sparking
+cancels `ScreenEvent.Opening` for DragonMineZ' `InstantTransmissionScreen` and swaps in
+`com.yami.dmzsparking.client.menu.frame.TransmissionPage` before the original screen
+initialises. DMZ BetterIT adds its **Waypoints** and **Friends** buttons in
+`ScreenEvent.Init.Post` on that DragonMineZ screen, so in this pack both buttons vanish:
+you can still familiarise yourself with another player's Ki, but there is no screen left
+to travel from.
+
+The addon re-adds two small page-style buttons in the free strip between the side plates
+and the page row of Sparking's transmission page:
+
+- **Waypoints** opens BetterIT's `WaypointScreen`.
+- **Friends** opens BetterIT's `FriendScreen`; select a familiarised player and press
+  Travel. That path (`FriendTravelC2S`) only requires familiarity, Instant Transmission
+  level 5 (10 cross-dimension), the teleport cooldown and ki — no party, no BP band, no
+  distance.
+
+It does not relax DragonMineZ' own list rule: on the Players tab, non-party players are
+still only listed when they are in the same dimension, within
+`instantTransmissionPlayerRangePerLevel` × IT level, and inside 0.9×–1.25× of your battle
+power. This addon only restores BetterIT's separate familiarity route.
+
+No config keys. Both BetterIT screens are opened by class name, so the addon skips its
+buttons when `dmzbetterit` is not installed. Compile needs `dragonminez-2.2.1.jar`,
+`dmzsparking-1.5.1.jar` and `dmzbetterit-1.0.2.jar` in `./libs` (local build inputs, not
+committed).
+
+Build (JDK 17, Forge 47.4.28):
+
+```bash
+cd mods/dmzbetteritmenu
+./gradlew build --no-daemon
+```
+
+The jar is written to `build/libs/dmzbetteritmenu-1.0.0.jar`. Copy it to
+`minecraft/mods/` and restart. Remove it to roll back.
 
 ## Ki attack tuning
 

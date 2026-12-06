@@ -1,0 +1,25 @@
+DMZ Fleshborn changelog
+========================
+
+0.1.2
+- Absorption is now a 15% HP finisher for players and mobs.
+- Added a 2.0x battle-power ceiling; players keep the 0.5x anti-farm floor.
+- Added living-world NPC protection: passive mobs, merchants, the
+  dmzsparking.resident tag, and an explicit entity-ID list.
+- New config keys: targetHpThreshold, maxTargetBpRatio, protectedTargets.
+- New rejection messages for protected NPCs, too-high BP, and failed consume.
+
+0.1.1
+- Fleshbeat summon moved to the DMZ secondary racial action (Descend,
+  Alt + Action by default) through a registered `RacialAbility`.
+- Primary racial action always assimilates; crouch is no longer the summon
+  modifier.
+- Updated skill description.
+
+0.1.0
+- New `biomass` Overhaul racial action: assimilate targets, permanent capped
+  stat growth, per-active-form mastery, biomass passives, hunger, resilience,
+  and Fleshbeat summons.
+- Alpha form gate at 50 lifetime assimilations.
+- Client tail fix for custom races on bio-android/janemba models.
+- Targets DragonMineZ 2.2.1 + DMZ: Overhaul 2.2.4 on Forge 1.20.1 / 47.4.28.

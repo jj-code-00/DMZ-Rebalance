@@ -2615,6 +2615,428 @@ Retest:
 
 ---
 
+## 57. Custom race — Fleshborn (2026-12-06)
+
+New sibling race `fleshborn`, three race-exclusive classes, and the
+`dmzfleshborn` addon that supplies the assimilation loop, per-form mastery,
+biomass passives, Fleshbeats, and the Alpha gate.
+
+### Race files
+
+- `config/dragonminez/races/fleshborn/stats.json` — new. `classes.race`:
+  - base `STR 4 / SKP 1 / RES 3 / VIT 2 / PWR 1 / ENE 1` (total 12)
+  - scaling: `STR 0.9375`, `SKP 0.35`, `STM 1.05`, `DEF 0.52` (max 0.52),
+    `VIT 5.25` (max 5.25), `PWR 0.50`, `ENE 0.80`
+  - `baseHp5 6.8` / `hp5VitScaling 0.235`
+  - `baseEp5 3.8` / `ep5EneScaling 0.075`
+  - `baseSp5 9.75` / `sp5StmScaling 0.0875`
+  - `tpCostMultiplier 1.0` / `tpGainMultiplier 1.0`
+  - Pre-created in the Overhaul separated shape so the first load does not
+    replace it with the generic 5/5/5/5/5/5 race default.
+- `config/dragonminez/races/fleshborn/character.json` — new.
+  - `racialSkill = "biomass"`, `customModel "bioandroid_semi"`,
+    `useVanillaSkin false`, `hasGender false`, `isLayered true`,
+    `defaultBodyType 0`.
+  - Body colours `#3B4A2E / #6B1F1F / #1E1E1E`, eye `#D6FF3B`,
+    aura `#7CFF4D`.
+  - `formSkillsCosts.biomassforms.prices = [18000, 40000, 80000, 150000]`.
+- `config/dragonminez/races/fleshborn/forms/biomassforms.json` — new.
+  - `groupName = "biomassforms"`, `formType = "biomassforms"`.
+
+| Form | Skill level | STR/SKP/DEF/VIT/PWR | ENE | Energy drain | Max-stat mastery | Model |
+|---|---:|---:|---:|---:|---:|---|
+| Fleshmass | 1 | 2.0 | 1.0 | 0.8 | 1.10 | `bioandroid_perfect` |
+| Devastator | 2 | 4.0 | 1.0 | 1.1 | 1.10 | `bioandroid_ultra` |
+| Hive | 3 | 9.5 | 1.0 | 1.7 | 1.20 | `bioandroid_xeno` |
+| Alpha | 4 | 18.0 | 1.0 | 2.1 | 1.25 | `bioandroid_xenofp` |
+
+  - All forms: `formStackable true`, `stackDrainMultiplier 2.0`,
+    `maxCostMultiplier 0.4`, `instantTransformOnMastery 40`,
+    `allowFreeTransformOnMastery 50`, no saga gate.
+  - Alpha is additionally gated by 50 lifetime assimilations (addon mixin).
+
+- `config/dragonminez/classes/fleshrunner.json` — new, race-exclusive
+  (`exclusiveRaces ["fleshborn"]`). Melee/speed spread; Combo passive on melee
+  hits grants up to +15% Speed.
+- `config/dragonminez/classes/fleshbrute.json` — new, race-exclusive. Tank
+  spread; Resource passive at low HP grants up to +30% Defense (“Behemoth”).
+- `config/dragonminez/classes/fleshbrood.json` — new, race-exclusive. Caster
+  spread; Simple passive grants +20% HP regeneration.
+- `config/dragonminez/skills.json` — added `"biomassforms"` to `formSkills`
+  and `skills.biomassforms` with `costs: []` and
+  `allowedRaces: ["fleshborn"]`.
+
+### Addon `dmzfleshborn` 0.1.2
+
+0.1.2 rules: absorption is now a finisher. Both player and mob targets must be
+at or below **15% HP**, and the target's battle power must be at most **2.0×**
+the Fleshborn's BP. Player targets also keep the existing **0.5×** anti-farm
+floor. Living-world NPCs are protected by passive/merchant/resident-tag checks
+plus an explicit entity-ID list.
+
+0.1.1 fix: the Fleshbeat summon is the DMZ secondary racial action (Descend,
+**Alt + Action** by default), not crouch. Crouch + Action is the primary
+assimilation. The addon now registers a DMZ `RacialAbility` (`BiomassRacialAbility`,
+id `biomass`) whose `onSecondaryActivate` calls `Fleshbeats.summon`; previously
+`RacialSecondaryActionC2S` found no ability and did nothing.
+
+Source mirrored at `mods/dmzfleshborn/`. Two mixins:
+`TransformationsHelperAlphaGateMixin` (`getNextAvailableForm` and
+`getUnlockedForms`) and the client-only `BoneVisibilityTailMixin`
+(`BoneVisibilityHandler.isTaillessModel`).
+
+- `BiomassRacialSkill` (Overhaul `CustomRacialSkillRegistry`, id `biomass`):
+  - Normal racial action: assimilate a living target within 3 blocks.
+  - Descend + racial action (**Alt + Action** by default): summon a Fleshbeat.
+- Assimilation:
+  - Rejects masters, punch machines, world bosses, party members, protected
+    living-world NPCs, targets above **15% HP**, and targets above **2.0×** the
+    Fleshborn's BP. Player targets below **0.5×** the Fleshborn's BP are also
+    rejected (anti-farm floor).
+  - Copies `STR/SKP/PWR/DEF/STM` via Overhaul's capped permanent-bonus helper.
+  - Base copy `4%` of the Fleshborn's own base stat per use, `2%` decay per
+    prior use, `60` uses, `maxBonusBaseStatRatio 1.0` (+100% base per stat).
+  - Heals `15%` max HP (`10%` against players).
+  - Grants `+2` mastery to the **active** form on every consume.
+- PvP:
+  - Player target must be at or below `15%` HP, at least `50%` of the
+    Fleshborn's battle power, and at most `2.0×` the Fleshborn's battle power.
+  - `1.5%` stat copy, `10%` heal, `+2` biomass, 30-minute per-target cooldown.
+  - Target is killed by the Fleshborn; same-party targets are rejected.
+- Biomass:
+  - Max `9`; each point gives `+1%` STR, `+0.5%` incoming-damage reduction, and
+    `+0.05%/s` max-HP regeneration.
+  - Hunger after `300 s` without a consume removes one biomass and applies
+    Weakness I for `30 s`; at 0 biomass there is no penalty.
+  - Post-meal resilience: `10%` incoming-damage reduction for `60 s`.
+- Fleshbeats:
+  - Cost `3` biomass, max `2`, cooldown `60 s`, lifetime `120 s`; respects the
+    DMZ Cell Jr global live cap of 30.
+  - Uses `bio_cell_jr` with owner scaling:
+    `0.20 + 0.02 × remaining biomass` (≈ `0.32` when summoning at 9 biomass).
+  - `10%` owner stat penalty per active beat.
+  - Despawn on logout, death, dimension change, lifetime expiry, or
+    `/fleshborn beats clear`.
+- Alpha gate:
+  - `getNextAvailableForm` returns `null` for `alpha` until 50 lifetime
+    assimilations; the client uses the synced `BiomassStateS2C` flag.
+  - Server is authoritative; the client cannot bypass the gate.
+- Commands (permission level 2):
+  - `/fleshborn reload`, `/fleshborn info [player]`,
+    `/fleshborn biomass <player> <value>`, `/fleshborn uses <player> <value>`,
+    `/fleshborn beats clear [player]`.
+- Config: `config/dmzfleshborn/biomass.json`. Generated if missing; never
+  overwritten. New in 0.1.2: `targetHpThreshold 0.15`,
+  `maxTargetBpRatio 2.0`, `player.targetHpThreshold 0.15`, and
+  `protectedTargets` (`protectPassiveMobs`, `protectMerchants`,
+  `protectResidentTag`, `entityIds`). `/fleshborn reload` re-reads it;
+  `/dmzreload` does not.
+- Dependencies: `dragonminez [2.2.1,2.3.0)` and `dmzrevamp [2.2.4,2.3.0)`,
+  both `mandatory=true`, `ordering=AFTER`. GeckoLib is compile-only.
+
+### Integration notes
+
+- Overhaul rewrites `fleshborn/stats.json` into the separated `classes.race`
+  shape on load; the file is already in that shape, so the authored values are
+  retained.
+- Alternate Passives does not handle `biomass`: it is not one of its six
+  handled skill IDs and not in its foreign list, so AP contributes nothing.
+- Sparking has no origin prologue or home planet for a custom race. The story
+  starts at Classic 1 and `Planets.homeOf` falls back to Earth; saga gates still
+  work.
+- Zero diet does not apply (Namekian/Majin only); normal food.
+- `customModel "bioandroid_semi"` uses the bio-android body/face;
+  `useVanillaSkin false` means body type 0 is the bio-android body, not the
+  player skin.
+- DMZ's `BoneVisibilityHandler.isTaillessModel` only knows human/namekian/majin,
+  so a custom race on a bio-android model otherwise shows a Saiyan tail. The
+  addon's client mixin marks `bioandroid*`/`janemba*` models tailless.
+- Form prices total 288k TP for all four levels; Alpha also requires 50
+  assimilations.
+- Character slots: assimilation uses and biomass live in player persistent data,
+  the same pattern Overhaul uses for the Majin absorption counter. Verify that
+  switching characters does not share them; if it does, move the two counters
+  into per-character NBT.
+
+### Build / install
+
+```bash
+cd mods/dmzfleshborn
+JAVA_HOME=<jdk17> ./gradlew build --offline --no-daemon
+```
+
+Copy `build/libs/dmzfleshborn-0.1.2.jar` into `minecraft/mods/` and fully
+restart the game. `/dmzreload` reloads the race config but cannot load a new
+mod.
+
+### Retest
+
+1. Create a Fleshborn; confirm the race appears in the carousel, the bio-android
+   body renders without a tail, and the three classes are exclusive.
+2. Use the racial action on a mob above 15% HP: rejected. Bring it below 15%
+   HP, then consume: stat copy, heal, biomass +1, form mastery +2, cooldown.
+3. Buy `biomassforms` levels; confirm Fleshmass/Devastator/Hive unlock and Alpha
+   stays hidden until 50 assimilations.
+4. Test PvP: same-party rejected, low-BP alt rejected, target above 15% HP
+   rejected, target above 2.0× BP rejected, valid target consumed and per-target
+   cooldown set.
+5. Test living-world NPCs: a Sparking resident/fighter/companion, a DMZ quest
+   NPC, trader, villager, and a passive animal are all rejected with the
+   protected message. A hostile saga enemy below 15% HP and within 2.0× BP is
+   still consumed.
+6. Descend + racial action (Alt+G): Fleshbeat spawns, scales with remaining
+   biomass, applies the owner penalty, and despawns on logout/expiry.
+7. Set `hungerSeconds` to 15 in `dmzfleshborn/biomass.json`, run
+   `/fleshborn reload`, and confirm biomass decay + Weakness.
+8. Compare time-to-kill and damage taken against a Bio Android and a Namekian
+   at the same level/form stage.
+
+---
+
+## 58. Distant Horizons generation stays off after space — dmzdhgenfix 1.0.0 (2026-12-06)
+
+**Symptom:** in singleplayer, distant generation stops after visiting
+`dmzsparking:space` and stays off on every planet until the world is re-entered.
+Blacklisting the dimension via `DistantHorizons.toml → ignoredDimensionCsv`
+does not help.
+
+**Cause:** DMZ Sparking 1.5.1's
+`com.yami.dmzsparking.client.DistantHorizonsView` switches Distant Horizons
+down while the player is in `dmzsparking:space` or `dmzsparking:ship_interiors`:
+
+- `graphics.renderingEnabled` → DH config `rendererMode`
+- `worldGenerator.enableDistantWorldGeneration` → DH config `generatorPlan`
+
+On leaving it calls `clearValue()` on both. That restores the value without
+firing the change event DH's `LodRequestModule` needs, so the world generation
+queue is never rebuilt and the distant generator stays stopped. DH's
+`ignoredDimensionCsv` handler only cancels the render event and adjusts fog, so
+a blacklist cannot prevent this.
+
+Evidence (`logs/2026-12-03-7.log.gz`):
+
+```
+12:29:12.801  namek => dmzsparking:space
+Config [rendererMode]  was set by [jdk.internal.reflect.DirectMethodHandleAccessor] ...
+Config [generatorPlan] was set by [jdk.internal.reflect.DirectMethodHandleAccessor] ...
+```
+
+**Fix:** new client-only addon `dmzdhgenfix-1.0.0.jar`
+(source in `mods/dmzdhgenfix/`). After leaving `space` or `ship_interiors` it
+waits a few ticks, then sets DH's generator plan to `DISABLED` and back to the
+value in `config/DistantHorizons.toml` on the next tick — the same off → on
+transition the DH config screen performs by hand. It is inert when that value
+is `DISABLED`, never acts while inside those dimensions, and does not touch
+rendering.
+
+No config values changed. A game restart is required to load the jar.
+
+Retest: visit space, return to a planet, and confirm LOD generation resumes
+without opening the DH config screen; repeat via a ship interior; then set
+`generatorPlan = "DISABLED"` in `DistantHorizons.toml` and confirm the addon
+does nothing.
+
+---
+
+## 59. Power sense requires Ki Sense — dmzsensegate 1.0.0 (2026-12-06)
+
+**Symptom:** DMZ Zero's "You feel an immense power to the east" / "You feel X's
+power rise to the east" chat lines, the screen-edge arrows and the heartbeat
+sound fire for players who never bought DragonMineZ's Ki Sense. Saga fighter and
+world boss arrivals use the same channel, so untrained characters get boss
+notifications too.
+
+**Cause:** DMZ Zero reads `kisense` only to scale range — it never gates:
+
+```java
+// com.dmzzero.sense.PowerSense (also Arrivals.feel)
+public static int range(int base, int kiSenseLevel) {
+   return kiSenseLevel > 0 ? base * 2 : base;   // no skill → still full base range
+}
+```
+
+So an untrained player still gets everything at
+`[ki.powerSense] range = 160`; the skill only doubles it to 320. The only other
+filter is `ratio = 1.5` (battle power), not skill. Every notification — ascent
+and arrival — funnels through `PowerSense.notify`, which sends both the chat
+component and the `PowerSenseS2C` packet the client uses for the arrow and
+heartbeat. The Kami's Lookout crouch-watch is a separate scan
+(`KamiWatchS2C`) and never touches `notify`.
+
+DragonMineZ's own Ki Sense HUD (`KiSenseOverlay`, lock-on) already requires the
+skill, and Zero's own `KiTrails` requires `KiSenseState.isActive()`, so this was
+an inconsistency in Zero rather than intended design.
+
+**Fix:** new common addon `dmzsensegate-1.0.0.jar` (source in
+`mods/dmzsensegate/`). Two mixins, no config keys:
+
+| Target (verified against dmzzero-0.18.2.jar) | Injected at | Behavior |
+|---|---|---|
+| `PowerSense.notify(ServerPlayer,Vec3,IFLjava/lang/String;Z)V` | HEAD, cancel | Suppress chat line + `PowerSenseS2C` arrow + heartbeat when the receiver's `kisense` level is 0. Covers ascents and arrivals; the 4-arg overload delegates here. |
+| `KamiWatch.tick(ServerPlayer,J)V` | HEAD, cancel | Stop the Lookout watch from starting (and the "You open your senses to the whole world" line) without `kisense`. A watch already running is allowed to finish, so the client HUD cannot be left stale. |
+
+`dmzsensegate.mixins.json` uses `"required": false` and
+`"defaultRequire": 0` with `require = 0` on both injections, so a future DMZ Zero
+update that moves these methods degrades to unhooked behavior with a log line
+instead of crashing the pack. Both descriptors were confirmed from
+`dmzzero-0.18.2.jar` class strings, not just the 0.18.0 decompile tree.
+
+No TOML values changed: `[ki.powerSense] enabled/range/ratio/arrivals`,
+`[ki.kamiWatch]` and `[ki.scouters] spikeAlerts` all keep their values. The 2×
+range bonus now becomes a real perk instead of a minor tweak.
+
+Scope notes:
+
+- Scouter spike alerts (`Scouters.readsSpikes`) are a separate path and stay
+  untouched.
+- The client-only `[client] marker` toggle still works on top of this.
+- Edge case: an admin stripping `kisense` from a player mid-crouch leaves that
+  player's Lookout HUD up until they stand, because the watch is left alone to
+  close out normally.
+- `Arrivals.feel` stamps its 30 s cooldown after `notify`, so a suppressed
+  arrival still consumes the cooldown. Only visible when Ki Sense is bought
+  mid-fight.
+
+A game restart is required to load the jar (server-side mixin, not `/reload`).
+
+Retest:
+
+1. Character without `kisense`: transform heavily and let a saga fighter / world
+   boss spawn nearby — expect no chat line, no arrow, no heartbeat.
+2. Buy `kisense`, repeat — messages return at double range (160 → 320).
+3. Crouch still on Kami's Lookout without `kisense` — no "You open your senses"
+   line and no watch HUD.
+4. A party member with `kisense` standing next to you still gets the messages
+   (the gate is per-receiver, not per-source).
+
+---
+
+## 60. Fleshborn and Ventrue space survival — dmzsparking space-free (2026-12-06)
+
+Fleshborn and Ventrue can now float in space without a suit, like Frost Demons
+and Majins.
+
+- `config/dmzsparking/space-free.toml` → `[breath] races`:
+  `["frostdemon", "majin"]` →
+  `["frostdemon", "majin", "fleshborn", "ventrue"]`.
+- This is Sparking's free-space survival switch: zero-gravity floating, rising
+  out of a planet's sky without a pod/ship, and no stranded set-down.
+- The space suit and `/dmzsparking space breath grant` still work for everyone.
+- Full restart required; Forge configs are not reloaded by `/reload`.
+
+---
+
+## 61. Better IT: Waypoints/Friends buttons restored on Sparking's transmission page — dmzbetteritmenu (2026-12-06)
+
+Source: `mods/dmzbetteritmenu/` (client-only Forge 1.20.1 addon, no mixins, v1.0.0)
+
+Feedback: with Better Instant Transmission installed you cannot teleport to another
+player unless you are partied, even after familiarising yourself with their Ki.
+
+Diagnosis (no config change; three separate mechanisms):
+
+- DMZ BetterIT has **no** party check. `FriendTravelC2S` in `dmzbetterit-1.0.2.jar`
+  requires only familiarity (`FriendData.isFamiliarWith`), a loaded target, IT level
+  5 (10 cross-dimension), the `TeleportCooldown` and ki (`flyDashKiCost * 5 +
+  extraKiCostForDistance`).
+- The party gate is DragonMineZ: in `RequestITTargetsC2S`, party members are listed
+  unconditionally while everyone else must pass `isValidExternalTarget` — same
+  dimension, distance ≤ `instantTransmissionPlayerRangePerLevel` (200) × IT level,
+  and battle power inside 0.9×–1.25× of yours (`BP_LOWER_RATIO`/`BP_UPPER_RATIO`,
+  hardcoded). `InstantTransmissionTravelToPlayerC2S` repeats the check on travel, so
+  the Players tab looks party-only at normal BP spreads.
+- BetterIT's own entry point was dead. `ScreenEventHandler` adds **Waypoints** and
+  **Friends** via `ScreenEvent.Init.Post` for
+  `com.dragonminez.client.gui.InstantTransmissionScreen`, but DMZ Sparking's
+  `TransmissionPage.Hook` cancels the `ScreenEvent.Opening` of that screen and swaps
+  in `com.yami.dmzsparking.client.menu.frame.TransmissionPage`, so the DragonMineZ
+  screen never initialises and the buttons never appear. Familiarisation still
+  worked server-side (chat messages), but there was no screen left to travel from.
+
+Changed: new addon only, no config keys and no live config files touched.
+
+- Adds two 11 px page-style buttons (`PlateKit.button`, `SlantButton.Look.PAGE`,
+  scale 0.7) to Sparking's transmission page, in the free strip at
+  `FrameRules.plates(uiWidth, uiHeight).left().bottom()` — below the page tabs,
+  above the page/area bars. Centred: **Waypoints**, **Friends**.
+- Buttons open `com.dmzwaypoints.client.gui.WaypointScreen` /
+  `com.dmzwaypoints.client.gui.FriendScreen` by class name, so the addon loads and
+  does nothing if `dmzbetterit` is missing.
+- Re-added on every `ScreenEvent.Init.Post` for that screen, so tab switches
+  (`rebuildWidgetsWithoutTransition`) keep them.
+- UI dimensions are read reflectively from DragonMineZ' protected
+  `ScaledScreen.getUiWidth()/getUiHeight()`.
+
+Deliberately **not** changed: the 0.9×–1.25× external-target BP band and the
+200/level range stay as DragonMineZ wrote them; familiarised players are reached
+through BetterIT's own travel packet, not through the base list.
+
+Full restart required (new jar). Remove the jar to roll back.
+
+Retest:
+
+1. Open Instant Transmission — expect **Waypoints** and **Friends** buttons between
+   the plates and the bottom bars, on every tab of the page.
+2. **Friends** → an online player shows as "Not yet familiarized"; hold the
+   familiarise key and right-click them for 5 s (no damage, no more than 3 blocks of
+   drift) → the entry becomes familiar.
+3. Select the familiar entry → **Travel** → you arrive next to them regardless of
+   party, battle power or distance (same dimension; cross-dimension needs IT 10).
+4. Switch tabs and re-open the page — the buttons must still be there and clickable.
+5. **Waypoints** opens the waypoint list; adding one still works.
+
+---
+
+## 62. Yardrat IT trial — rest 20 min → 1 min
+
+Files:
+
+- `config/dmzsparking/training.toml` → `[yardratTrial] restMinutes`
+
+| File | Key | Old | New |
+|---|---|---:|---:|
+| training.toml | `yardratTrial.restMinutes` | 20 | **1** |
+
+Nothing else changed in the file.
+
+Problem: 20 minutes of forced rest after every passed Pybara trial made the Instant
+Transmission ladder a wall-clock gate rather than a practice gate — 49 level-ups
+(IT caps at `min(50, instant_transmission cost entries)`) is ~16 h of waiting.
+
+Source (`dmzsparking-1.5.1`, `farworld/YardratTrial.java`):
+
+- rest is written **only on a pass** (`sprung_bestanden` epoch seconds + `restMinutes * 60`);
+- a **failed** trial has no lockout, it only costs the attempt;
+- rest is recomputed as `passedAt + minutes*60 - now`, so lowering the value also
+  shortens any wait already in progress — nobody has to sit out the old 20 minutes.
+
+Because the value is read through `TrainingConfig.yardratRestMinutes()` on every
+offer/start, only the number needs to be right; the UI strings that quote the rest
+("after_value") follow automatically.
+
+Side effect to watch: IT level is +200 blocks of travel range per level and
+cross-dimension travel at level 10, so this converts the ladder into one sitting.
+This is a pacing lever, not a power one. Back to 20 (or 5) is a one-value revert;
+`0` disables the rest entirely.
+
+Notes:
+
+- `TrainingConfig` is a Forge **COMMON** config (`DMZSparking.java:115`), so a full
+  game restart is required. `/reload` does nothing.
+- First time `dmzsparking/training.toml` enters this repo, so the whole live file is
+  mirrored. It already carried non-default Whis/Beerus timings
+  (`signalWindowFirstTicks 40 → 30`, `signalWindowLastTicks 30 → 18`,
+  `windupFirstTicks 40 → 16`, `windupLastTicks 30 → 12`) that were live but unmirrored;
+  those are unchanged by this pass and are documented in the guide §4.2.
+
+Retest: pass a trial on Yardrat, then talk to Pybara again immediately (expect
+`rest` at ~1 minute), wait 60 s and start the next trial. Report whether 1 minute
+still feels like it paces anything at all, or whether `0` is the honest setting.
+
+Synced: `DMZ-Rebalance/config/dmzsparking/training.toml` and this file.
+
+---
+
 ## Validation
 
 ```bash

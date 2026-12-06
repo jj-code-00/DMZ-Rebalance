@@ -1,0 +1,46 @@
+{
+  "baseStats": {
+    "STR": 3,
+    "SKP": 0,
+    "RES": 3,
+    "VIT": 3,
+    "PWR": 2,
+    "ENE": 1
+  },
+  "statScaling": {
+    "STR_scaling": 0.8125,
+    "SKP_scaling": 0.5,
+    "STM_scaling": 1.2,
+    "DEF_scaling": 0.585,
+    "DEF_scaling_max": 0.585,
+    "VIT_scaling": 5.25,
+    "VIT_scaling_max": 5.25,
+    "PWR_scaling": 0.75,
+    "ENE_scaling": 1.55
+  },
+  "baseHp5": 3.15,
+  "hp5VitScaling": 0.105,
+  "baseEp5": -0.55,
+  "ep5EneScaling": -0.0134,
+  "baseSp5": -1.45,
+  "sp5StmScaling": -0.005,
+  "tpCostMultiplier": 0.0,
+  "tpGainMultiplier": 0.25,
+  "passive": {
+    "enabled": true,
+    "values": {
+      "Custom Passive": true,
+      "PassiveType": 3,
+      "Type": 1,
+      "Effect": 4,
+      "Value": 0.3,
+      "ResourceType": 1
+    }
+  },
+  "configVersion": "2.2.1",
+  "displayName": "Behemoth",
+  "displayColor": "#B6FF3B",
+  "exclusiveRaces": [
+    "fleshborn"
+  ]
+}
