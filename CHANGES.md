@@ -2199,6 +2199,205 @@ Synced: `DMZ-Rebalance/mods/dmzmutantrules/` and this file.
 
 ---
 
+## 50. Strike ki cost halved
+
+Files:
+
+- `config/dragonminez/techniques.json` → `StrikeAttacks.<id>.kiCostMultiplier` (25 strikes)
+- `config/dmzrevamp/customStrikeAttacks.json` → `StrikeAttacks.<id>.kiCostMultiplier` (8 custom types)
+
+| File | Key | Old | New |
+|---|---|---:|---:|
+| techniques.json | `StrikeAttacks.<all 25>.kiCostMultiplier` | 1.0 | **0.5** |
+| customStrikeAttacks.json | `StrikeAttacks.<all 8>.kiCostMultiplier` | 1.0 | **0.5** |
+
+Nothing else changed: no `damageMultiplier`, no cooldowns, no `xpCostMultiplier`,
+no global multiplier, no `KiAttacks` / `EvasionAttacks` entries.
+
+Problem: a mid-game player reported that one `wolf_fang` nearly empties the ki bar,
+in and out of forms. The cost formula is derived from **STR-based melee**, while the
+pool is derived from **ENE**:
+
+```
+cost = max(5, meleeNoMultipliers × strike.damageMultiplier × cfg.damageMultiplier × 0.175 × kiCostMultiplier)
+pool = 20 + ENE × ENE_scaling
+```
+
+`getMeleeDamageNoMultipliers()` excludes form multipliers, so a STR-heavy build with
+lagging ENE pays a large cost out of a small pool. Halving the multiplier is the
+single lever that covers all 33 strikes at once.
+
+Expected at the 35k reference (melee ≈ 65.6k, pool ≈ 75.3k):
+
+| Strike | Old cost / pool % | New cost / pool % |
+|---|---:|---:|
+| basic | 11.5k / 15 % | **5.7k / 8 %** |
+| wolf_fang | 12.0k / 16 % | **6.0k / 8 %** |
+| perfect_rush | 28.7k / 38 % | **14.4k / 19 %** |
+| meteor_burst | 38.2k / 51 % | **19.1k / 25 %** |
+
+In a mid-game STR-heavy build (melee ≫ pool) this takes a one-cast bar to roughly
+two casts.
+
+Notes:
+
+- §41 cut `GlobalStrikeDamageMultiplier` 1.75 → 1.15 without touching cost, so this
+  also restores (and then improves on) the pre-§41 damage-per-ki.
+- Cost stays independent of form multipliers, so a transformed player now pays half
+  the old cost for form-scaled damage. Watch for strikes becoming the sustained-DPS
+  outlier again — that is the §41 tension this pass pushes back on.
+- The 5-ki floor still applies to very cheap strikes at low levels.
+- `customStrikeAttacks.json` self-rewrites on load (expect a reformat); values stick.
+  `techniques.json` keeps its formatting.
+
+Retest: at the same level/form/target, cast `wolf_fang`, `perfect_rush` and
+`meteor_burst` and record cost per cast and casts per full ki pool, base form and in
+a form. If strikes now trivialise sustained damage, raise back to 0.65 rather than
+1.0. If the bar is still too small in a STR-heavy build, the next lever is the ENE
+side (class `ENE_scaling` / Zero ki regen), not another cost cut.
+
+Synced: `DMZ-Rebalance/config/dragonminez/techniques.json`,
+`DMZ-Rebalance/config/dmzrevamp/customStrikeAttacks.json`, and this file.
+
+---
+
+## 51. Bio Android — disable Cell Jr clones
+
+File: `config/majinabsorption/race_balance.json` → `bioandroid`
+
+| Key | Old | New |
+|---|---:|---:|
+| `cellJrEnabled` | true | **false** |
+
+Problem: the Bio Android racial action spawned up to 2 `dragonminez:saga_cell_jr`
+clones (15 % of the player's HP, 5 % of melee damage, 90 s cooldown). They are
+Alternate Passives content and the player wants them gone.
+
+This reverts only the clone half of §35. `bioMaxClones`, `bioCloneHealthShare`,
+`bioCloneDamageShare`, `bioCloneCooldownSeconds`, `bioClonesAttackPlayers` and every
+clone stat cap stay as-is, so re-enabling is a one-word flip. Adaptation
+(`bioAdaptPerStep`) and perfection (`bioPerfectionGain` / `bioPerfectionMax`) are
+untouched and keep running.
+
+Verified behavior when the key is false (`BioandroidRacial.activate`): the racial
+action falls through to the standard DMZ racial message instead of spawning, and
+`RacialRouter` calls `despawnClones`, so clones already out are removed on the next
+racial tick — no manual cleanup.
+
+Notes:
+
+- Alternate Passives reads this file only at mod init (`AddonConfig.load`), so this
+  needs a **full restart**, not `/reload`.
+- AP does not rewrite its JSON on normal load, so the edit sticks. An AP version
+  change re-extracts defaults and moves the old file to `.bak`, so re-apply then.
+
+Synced: `DMZ-Rebalance/config/majinabsorption/race_balance.json` and this file.
+
+---
+
+## 52. Open world — remove random encounters
+
+File: `config/dmzsparking/openworld.toml` → `[zones]` and `[weeklyGoal]`
+
+| Key | Old | New |
+|---|---|---|
+| `zones.encounterSeconds` | 45 | **0** |
+| `weeklyGoal.goals` | `["encounters=200", "villains=30", "outposts=12", "bounties=40"]` | **`["outposts=12", "bounties=40"]`** |
+
+Problem: the Sparking open-world zones sent level-matched packs at the player
+(`Foes.spot` places them 18–28 blocks away). Clearing them paid an open-world wage
+per grunt plus normal kill TP, and `dailyBudgetPoints = 0.0` / `storyCap = false`
+left no daily or level gate. The player wants the random spawns gone rather than
+rebalanced.
+
+`encounterSeconds = 0` is the config's own "no encounters" switch. In
+`WildEncounters.tick` a value `<= 0` returns before any roll, so no packs appear and
+the villain chain never starts (villains are spawned only from cleared encounter
+groups). The `earth_rocky` zone line is deliberately kept so re-enabling encounters
+is a one-key flip.
+
+Kept working: zone names/titles, outposts, bounties, daily orders, training grounds,
+the wage system, and the `[villains]` block. The only weekly-goal kinds that could
+still earn deeds are `outposts` and `bounties`, so the rotation is trimmed to those
+two; leaving `encounters` / `villains` in the list would create weeks that cannot be
+completed.
+
+Notes:
+
+- This is a Forge TOML file, so a **full restart** is required; `/reload` will not
+  re-read it.
+- Natural biome spawns (zombies, skeletons, spiders) are separate and still appear
+  in rocky biomes. Only the Sparking level-matched packs are removed.
+- `[world.timeChamber.training]` is untouched by request; HTC training copies keep
+  their current TP behavior.
+
+Synced: `DMZ-Rebalance/config/dmzsparking/openworld.toml` and this file.
+
+Retest: in a rocky biome and any other zone, no matched pack and no villain should
+appear; zone titles should still show; outposts, bounties, and daily orders should
+still work; the weekly goal should only roll `outposts` / `bounties`.
+
+---
+
+## 53. Kaioken health gate — stack entry no longer demands full HP
+
+File: `config/dragonminez/forms/kaioken.json`
+
+Changed `forms.<form>.healthDrain`:
+
+| Form | Old | New | Stack entry gate (old → new) |
+|---|---:|---:|---|
+| `x2` | 0.10 | **0.05** | 10 % max HP → **5 %** |
+| `x3` | 0.20 | **0.10** | 20 % max HP → **10 %** |
+| `x4` | 0.35 | **0.15** | 35 % max HP → **15 %** |
+| `x10` | 0.60 | **0.25** | 60 % max HP → **25 %** |
+| `x20` | 1.00 | **0.40** | 100 % max HP → **40 %** |
+
+Problem: Kaioken is a stack form, and `StackFormModeHandler.attemptTransform`
+(DragonMineZ 2.2.1) gates the transform with
+
+```java
+int healthCost = (int)(data.getMaxHealth() * nextForm.getHealthDrain());
+```
+
+with no `0.1` factor — unlike `FormModeHandler`, which uses
+`maxHP × 0.1 × healthDrain` for main forms. With §21's `x20 healthDrain = 1.00`
+the gate was therefore 100 % of max HP. Because transforming into a base form only
+adds the max-HP **delta** to current HP (`StatsData.restoreMultiplierGains`), any
+damage already taken remained as a deficit, so x20 was blocked with
+"You need at least <maxHP> HP to transform" essentially any time the player was not
+at exactly full health. Mastery did not help: the gate reads the raw file value and
+`maxCostMultiplier` only discounts per-second upkeep.
+
+Fix: lower the ladder's `healthDrain` so the stack gate scales 5–40 % max HP.
+Energy is deliberately untouched — x20 still requires full ki to stack
+(`energyDrain 1.00`), which is recoverable by charging Ki. Damage/BP multipliers,
+mastery, drains other than health, and visuals are unchanged.
+
+Sustain impact is small because the flat health term is
+`healthDrain × masteryCostFactor × release × baselineFormDrain (20)`:
+
+- x20 at full mastery: ~8 HP/s → **~3.2 HP/s**; x10 ~4.8 → ~2.0 HP/s.
+- The percentage term (`maxHP × 0.005 × masteryWeightedCostFactor`, ~0.2 %/s at
+  0.40) is not driven by the drain value and is unchanged.
+- Ki remains the real upkeep (§21), so this is close to a pure gate fix.
+
+Notes:
+
+- `dragonminez/` files at `configVersion 2.2.1` are not self-rewritten; the edit
+  sticks. `/dmzreload` re-reads stack forms (`ConfigManager.reload()` calls
+  `createOrLoadStackForms`), so a full restart is not required.
+- The same 10× stack-gate formula still applies to `energyDrain`; do not raise
+  stack energy drains near 1.0 without expecting a full-pool entry requirement.
+
+Synced: `DMZ-Rebalance/config/dragonminez/forms/kaioken.json` and this file.
+
+Retest: take chip damage (sit around 60 % HP), stack Kaioken x20 on a base form —
+it should transform, with a slow HP tick-down and no immediate revert. Repeat x10
+around 30 % HP. Confirm damage output and ki sustain feel the same as before.
+
+---
+
 ## Validation
 
 ```bash

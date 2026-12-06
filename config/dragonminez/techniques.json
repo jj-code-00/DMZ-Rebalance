@@ -197,7 +197,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.24,
       "castTimeTicks": 0,
       "cooldownTicks": 380
@@ -209,7 +209,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.0,
       "castTimeTicks": 0,
       "cooldownTicks": 200
@@ -221,7 +221,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.15,
       "castTimeTicks": 0,
       "cooldownTicks": 300
@@ -233,7 +233,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.84,
       "castTimeTicks": 0,
       "cooldownTicks": 140
@@ -245,7 +245,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.28,
       "castTimeTicks": 0,
       "cooldownTicks": 420
@@ -257,7 +257,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.0,
       "castTimeTicks": 0,
       "cooldownTicks": 290
@@ -269,7 +269,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.0,
       "castTimeTicks": 0,
       "cooldownTicks": 320
@@ -281,7 +281,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.9,
       "castTimeTicks": 0,
       "cooldownTicks": 180
@@ -293,7 +293,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.32,
       "castTimeTicks": 0,
       "cooldownTicks": 260
@@ -305,7 +305,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.03,
       "castTimeTicks": 0,
       "cooldownTicks": 320
@@ -317,7 +317,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.24,
       "castTimeTicks": 0,
       "cooldownTicks": 410
@@ -329,7 +329,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.03,
       "castTimeTicks": 0,
       "cooldownTicks": 370
@@ -341,7 +341,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.03,
       "castTimeTicks": 0,
       "cooldownTicks": 320
@@ -353,7 +353,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.05,
       "castTimeTicks": 0,
       "cooldownTicks": 350
@@ -365,7 +365,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.0,
       "castTimeTicks": 0,
       "cooldownTicks": 330
@@ -377,7 +377,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.96,
       "castTimeTicks": 0,
       "cooldownTicks": 160
@@ -389,7 +389,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.77,
       "castTimeTicks": 0,
       "cooldownTicks": 180
@@ -401,7 +401,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.96,
       "castTimeTicks": 0,
       "cooldownTicks": 160
@@ -413,7 +413,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 0.95,
       "castTimeTicks": 0,
       "cooldownTicks": 280
@@ -425,7 +425,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.1,
       "castTimeTicks": 0,
       "cooldownTicks": 340
@@ -437,7 +437,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.03,
       "castTimeTicks": 0,
       "cooldownTicks": 320
@@ -449,7 +449,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.16,
       "castTimeTicks": 0,
       "cooldownTicks": 330
@@ -461,7 +461,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.13,
       "castTimeTicks": 0,
       "cooldownTicks": 260
@@ -473,7 +473,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.15,
       "castTimeTicks": 0,
       "cooldownTicks": 380
@@ -485,7 +485,7 @@
       "xpGainMultiplier": 1.0,
       "xpGainPerHit": 1,
       "xpGainPerKill": 3,
-      "kiCostMultiplier": 1.0,
+      "kiCostMultiplier": 0.5,
       "damageMultiplier": 1.0,
       "castTimeTicks": 0,
       "cooldownTicks": 210

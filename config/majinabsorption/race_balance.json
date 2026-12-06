@@ -21,7 +21,7 @@
     "tailCooldownTicks": 20
   },
   "bioandroid": {
-    "cellJrEnabled": true,
+    "cellJrEnabled": false,
     "bioAdaptPerStep": 0.03,
     "bioGrowthIntervalMinutes": 60,
     "bioPerfectionGain": 0.015,
